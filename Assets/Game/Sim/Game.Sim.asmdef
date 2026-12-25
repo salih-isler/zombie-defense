@@ -1,0 +1,10 @@
+{
+  "name": "Game.Sim",
+  "rootNamespace": "ZombieDefense.Sim",
+  "references": [],
+  "allowUnsafeCode": true,
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}

@@ -1,0 +1,81 @@
+{
+  "Map": { "Width": 160, "Height": 120, "HouseX": 50, "HouseY": 60, "HouseHalf": 4, "StartVisionRadius": 30, "HeroVisionRadius": 12, "TreeCount": 26, "RichVeinEvery": 5, "RichVeinFactor": 2.2 },
+  "Day": { "DaySeconds": 120, "DuskSeconds": 20, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
+  "Wave": {
+    "BaseCount": 8, "Growth": 1.22,
+    "BloodMoonNights": [5, 15, 25], "BloodMoonCount": 2, "BloodMoonHp": 0.5,
+    "SpawnMin": 45, "SpawnMax": 50, "EarlySpawnDistance": 30, "EarlySpawnNights": 3,
+    "Directions": [
+      { "FromNight": 1, "East": 1, "North": 0, "South": 0, "West": 0 },
+      { "FromNight": 6, "East": 0.7, "North": 0.3, "South": 0, "West": 0 },
+      { "FromNight": 11, "East": 0.55, "North": 0.25, "South": 0.2, "West": 0 },
+      { "FromNight": 16, "East": 0.45, "North": 0.2, "South": 0.2, "West": 0.15 }
+    ]
+  },
+  "Zombies": [
+    { "Kind": "Walker", "Enabled": true, "FirstNight": 1, "Share": 0, "Hp": 40, "Speed": 1.5, "Gold": 1, "Damage": 5, "AttackInterval": 1, "Armor": 0 },
+    { "Kind": "Runner", "Enabled": true, "FirstNight": 4, "Share": 0.15, "Hp": 25, "Speed": 4.2, "Gold": 2, "Damage": 4, "AttackInterval": 0.8, "Armor": 0 },
+    { "Kind": "Jumper", "Enabled": false, "FirstNight": 7, "Share": 0.1, "Hp": 30, "Speed": 2.5, "Gold": 2, "Damage": 6, "AttackInterval": 1, "Armor": 0 },
+    { "Kind": "Spitter", "Enabled": false, "FirstNight": 11, "Share": 0.08, "Hp": 35, "Speed": 1.3, "Gold": 3, "Damage": 10, "AttackInterval": 3, "Armor": 0 },
+    { "Kind": "Armored", "Enabled": false, "FirstNight": 14, "Share": 0.1, "Hp": 160, "Speed": 1.2, "Gold": 4, "Damage": 12, "AttackInterval": 1.5, "Armor": 6 }
+  ],
+  "Heroes": [
+    { "Kind": "Pistol", "Enabled": true, "Name": "Tabancalı", "Hp": 100, "Damage": 12, "Rate": 2.5, "Range": 16, "Pellets": 1, "Magazine": 12, "ReloadSeconds": 1.5, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 3, "HuntSkill": 3, "ScienceSkill": 1 },
+    { "Kind": "Sling", "Enabled": true, "Name": "Sapancı", "Hp": 100, "Damage": 8, "Rate": 1.8, "Range": 14, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 24, "StunSeconds": 0.6, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 4, "ScienceSkill": 2 },
+    { "Kind": "Archer", "Enabled": false, "Name": "Okçu", "Hp": 100, "Damage": 30, "Rate": 0.8, "Range": 22, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 32, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 5, "ScienceSkill": 2 },
+    { "Kind": "Stone", "Enabled": false, "Name": "Taşçı", "Hp": 100, "Damage": 25, "Rate": 0.6, "Range": 10, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 14, "StunSeconds": 0, "SplashRadius": 1.8, "GatherSkill": 5, "HuntSkill": 1, "ScienceSkill": 1 },
+    { "Kind": "Inventor", "Enabled": false, "Name": "Mucit", "Hp": 80, "Damage": 5, "Rate": 3, "Range": 12, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 1, "HuntSkill": 1, "ScienceSkill": 5 },
+    { "Kind": "Shotgun", "Enabled": false, "Name": "Pompalı", "Hp": 130, "Damage": 5, "Rate": 0.9, "Range": 9, "Pellets": 14, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 4, "HuntSkill": 2, "ScienceSkill": 1 }
+  ],
+  "HeroRules": { "Speed": 4, "TurnaroundSeconds": 1.5, "SkillStep": 0.15, "InjuredFactor": 0.5, "ZombieSightRange": 8, "ArmorMinFactor": 0.25, "NoFireRateFactor": 0.85, "FireWood": 6, "FoodPerHero": 2, "HungryHpFactor": 0.5 },
+  "Nodes": [
+    { "Kind": "Tree", "Distance": 15, "Seconds": 2, "Load": 10, "Amount": 20, "RegrowDays": 2, "Tool": "Axe", "MinToolTier": 0 },
+    { "Kind": "Rock", "Distance": 28, "Seconds": 3.5, "Load": 10, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
+    { "Kind": "Iron", "Distance": 35, "Seconds": 4, "Load": 8, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 1 },
+    { "Kind": "Gold", "Distance": 45, "Seconds": 6, "Load": 5, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
+    { "Kind": "Bush", "Distance": 11, "Seconds": 1.5, "Load": 8, "Amount": 8, "RegrowDays": 2, "Tool": "None", "MinToolTier": 0 },
+    { "Kind": "FruitTree", "Distance": 14, "Seconds": 1.5, "Load": 12, "Amount": 12, "RegrowDays": 3, "Tool": "None", "MinToolTier": 0 }
+  ],
+  "ToolCraftSeconds": 10,
+  "Tools": [
+    { "Speed": 1, "Cost": { "Wood": 6, "Stone": 3 }, "PlayerLevel": 1, "NeedsResearch": false },
+    { "Speed": 1.4, "Cost": { "Wood": 10, "Stone": 8 }, "PlayerLevel": 2, "NeedsResearch": false },
+    { "Speed": 1.9, "Cost": { "Wood": 10, "Iron": 12 }, "PlayerLevel": 1, "NeedsResearch": true },
+    { "Speed": 2.5, "Cost": { "Wood": 15, "Iron": 25 }, "PlayerLevel": 1, "NeedsResearch": true }
+  ],
+  "Walls": [
+    { "Tier": "Wood", "Hp": 120, "Cost": { "Wood": 3 } },
+    { "Tier": "Stone", "Hp": 300, "Cost": { "Wood": 1, "Stone": 4 } },
+    { "Tier": "Iron", "Hp": 750, "Cost": { "Stone": 2, "Iron": 4 } }
+  ],
+  "Build": { "StartRadius": 18, "MaxRadius": 30, "MaxWalls": 150, "WallLevel": 3, "TowerLevel": 4, "PathCostPerHp": 0.1, "TowerGold": [15, 27, 49, 87, 157, 283, 510, 918], "TowerCost": { "Wood": 20, "Stone": 15 }, "TowerHp": 300 },
+  "HouseLevels": [
+    { "Hp": 500, "Storage": 120, "Cost": {}, "MinNight": 1 },
+    { "Hp": 900, "Storage": 250, "Cost": { "Wood": 100, "Gold": 20 }, "MinNight": 3 },
+    { "Hp": 1300, "Storage": 600, "Cost": { "Wood": 150, "Stone": 100, "Gold": 80 }, "MinNight": 8 },
+    { "Hp": 1700, "Storage": 1500, "Cost": { "Wood": 200, "Stone": 100, "Iron": 60, "Gold": 450 }, "MinNight": 16 }
+  ],
+  "House": { "RepairWood": 5, "RepairHp": 50, "DawnHeal": 0.2, "LostHp": 0.5 },
+  "PlayerLevels": [
+    { "Xp": 0, "Heroes": 1, "Towers": 0, "Traps": 0 },
+    { "Xp": 8, "Heroes": 2, "Towers": 0, "Traps": 0 },
+    { "Xp": 28, "Heroes": 2, "Towers": 0, "Traps": 0 },
+    { "Xp": 57, "Heroes": 3, "Towers": 1, "Traps": 0 },
+    { "Xp": 98, "Heroes": 4, "Towers": 2, "Traps": 2 },
+    { "Xp": 158, "Heroes": 4, "Towers": 2, "Traps": 4 },
+    { "Xp": 249, "Heroes": 5, "Towers": 3, "Traps": 6 },
+    { "Xp": 386, "Heroes": 5, "Towers": 3, "Traps": 8 },
+    { "Xp": 591, "Heroes": 5, "Towers": 4, "Traps": 10 },
+    { "Xp": 899, "Heroes": 6, "Towers": 4, "Traps": 12 },
+    { "Xp": 1360, "Heroes": 6, "Towers": 5, "Traps": 14 },
+    { "Xp": 2052, "Heroes": 6, "Towers": 6, "Traps": 16 },
+    { "Xp": 3090, "Heroes": 6, "Towers": 7, "Traps": 18 },
+    { "Xp": 4647, "Heroes": 6, "Towers": 8, "Traps": 20 }
+  ],
+  "Survivors": [
+    { "Hero": "Sling", "Enabled": true, "FromDay": 2, "Spots": [[78, 39], [80, 42], [76, 37]] },
+    { "Hero": "Inventor", "Enabled": false, "FromDay": 5, "Spots": [[6, 114], [8, 116], [5, 112]] },
+    { "Hero": "Archer", "Enabled": false, "FromDay": 8, "Spots": [[140, 30], [138, 25], [142, 35]] }
+  ],
+  "WeaponUpgrades": { "DamageStep": 0.15, "RateStep": 0.06, "Costs": [8, 14, 23, 39, 67, 114, 193, 328, 558, 949] }
+}

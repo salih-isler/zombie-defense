@@ -1,0 +1,384 @@
+using System;
+using System.Collections.Generic;
+
+namespace ZombieDefense.Sim
+{
+    public enum Phase { Day, Dusk, Night, Dawn }
+
+    public sealed class DayCycle
+    {
+        public Phase Phase = Phase.Day;
+        /// <summary>Kaçıncı gece hazırlanıyor. Kayıpta artmaz (D5).</summary>
+        public int Night = 1;
+        /// <summary>Geçen toplam gün; kayıp günleri de sayar.</summary>
+        public int Day = 1;
+        public float Elapsed;
+        public bool LostLastNight;
+    }
+
+    /// <summary>
+    /// Oyunun bütün durumu ve sabit adımı. Görüntü bunu okur, yalnız komut yöntemleriyle değiştirir.
+    /// </summary>
+    public sealed class World
+    {
+        public const float Tick = 1f / 30f;
+        public const int RoofSlots = 6;
+        private const float ZombieReach = 0.9f;
+
+        public readonly GameConfig Config; public readonly Rng Rng; public readonly EventQueue Events = new EventQueue();
+        public readonly DayCycle Cycle = new DayCycle();
+        public readonly BuildGrid Grid; public readonly PathFinder Paths; public readonly FlowField Flow;
+        public readonly ZombieStore Zombies; public readonly SpatialGrid ZGrid; public readonly WaveSpawner Waves;
+        public readonly ProjectileStore Projectiles = new ProjectileStore();
+        public readonly List<Hero> Heroes = new List<Hero>(6); public readonly HeroSystem HeroSystem;
+        public readonly Wallet Wallet = new Wallet(); public readonly Storage Storage = new Storage(); public readonly PlayerLevel Level;
+        public readonly ToolRack Tools; public readonly ResourceMap Resources; public readonly FogOfWar Fog;
+        public readonly List<Survivor> Survivors = new List<Survivor>();
+        public readonly Builder Builder;
+        public ICrowdKernels Kernels = new ManagedCrowdKernels();
+
+        public int HouseLevel = 1; public float HouseHp;
+        public bool Paused, FireBurning;
+        public int NightKills;
+        public float HouseMaxHp => Config.HouseLevels[HouseLevel - 1].Hp;
+        public Vec2 HouseCenter => new Vec2(Config.Map.HouseX, Config.Map.HouseY);
+        public bool TimeStopped => Paused || Builder.IsOpen;
+        internal int NextHeroId = 1;
+
+        public World(GameConfig config, ulong seed, int zombieCapacity = 1000)
+        {
+            Config = config; Rng = new Rng(seed);
+            Grid = new BuildGrid(config.Map); Paths = new PathFinder(Grid, config.Map); Flow = new FlowField(Grid, config.Build.PathCostPerHp);
+            Zombies = new ZombieStore(zombieCapacity); ZGrid = new SpatialGrid(config.Map.Width, config.Map.Height, zombieCapacity);
+            Waves = new WaveSpawner(config, Rng); Level = new PlayerLevel(config); Tools = new ToolRack(this);
+            Resources = new ResourceMap(config, Rng); Fog = new FogOfWar(config.Map); HeroSystem = new HeroSystem(this); Builder = new Builder(this);
+            Storage.Capacity = config.HouseLevels[0].Storage; HouseHp = HouseMaxHp;
+            Tools.Tools.Add(new Tool { Kind = ToolKind.Axe }); Tools.Tools.Add(new Tool { Kind = ToolKind.Pickaxe });
+            foreach (var s in config.Survivors)
+            {
+                var spot = s.Spots[Rng.Range(0, s.Spots.Length)]; // tür kapalı olsa da çekilir; dizilim kararlı kalır
+                if (s.Enabled) Survivors.Add(new Survivor { Hero = s.Hero, FromDay = s.FromDay, Pos = new Vec2(spot[0], spot[1]) });
+            }
+            AddHero(HeroKind.Pistol, HouseCenter + new Vec2(config.Map.HouseHalf + 0.5f, 0));
+            Flow.Update();
+        }
+
+        // ---- Sorgular ----
+
+        public ResourceNode? FindNode(int id) => id >= 0 && id < Resources.Nodes.Count ? Resources.Nodes[id] : null;
+        public Hero? FindHero(int id) { foreach (var h in Heroes) if (h.Id == id) return h; return null; }
+        public float DistanceToHouse(Vec2 p)
+        {
+            float dx = Math.Max(0, Math.Abs(p.X - Config.Map.HouseX) - Config.Map.HouseHalf), dy = Math.Max(0, Math.Abs(p.Y - Config.Map.HouseY) - Config.Map.HouseHalf);
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+        public Vec2 RoofPosition(int slot)
+        {
+            float e = Config.Map.HouseHalf - 0.8f;
+            switch (slot)
+            {
+                case 0: return HouseCenter + new Vec2(e, e); case 1: return HouseCenter + new Vec2(e, -e);
+                case 2: return HouseCenter + new Vec2(-e, e); case 3: return HouseCenter + new Vec2(-e, -e);
+                case 4: return HouseCenter + new Vec2(1, 0); default: return HouseCenter + new Vec2(-1, 0);
+            }
+        }
+        public float FireRate(Hero h) => Config.Hero(h.Kind).Rate * (1f + Config.WeaponUpgrades.RateStep * h.RateLevel)
+            * (Cycle.Phase == Phase.Night && !FireBurning ? Config.HeroRules.NoFireRateFactor : 1f);
+        public float ShotDamage(Hero h) => Config.Hero(h.Kind).Damage * (1f + Config.WeaponUpgrades.DamageStep * h.DamageLevel);
+        /// <summary>Zengin damar: maden her 5 günde bir 2,2 kat değerlenir ve öyle kalır.</summary>
+        public float GoldVeinFactor() => (float)Math.Pow(Config.Map.RichVeinFactor, (Cycle.Night - 1) / Config.Map.RichVeinEvery);
+
+        // ---- Ödeme ----
+
+        public bool CanPay(Cost c) => Storage.Has(c) && Wallet.Gold >= c.Gold;
+        public bool TryPay(Cost c) { if (!CanPay(c)) return false; Storage.Take(c); Wallet.SpendGold(c.Gold); return true; }
+        public void Refund(Cost c) { Storage.Add(ResourceKind.Wood, c.Wood); Storage.Add(ResourceKind.Stone, c.Stone); Storage.Add(ResourceKind.Iron, c.Iron); Wallet.AddGold(c.Gold); }
+
+        // ---- Komutlar ----
+
+        public AssignResult AssignGather(int heroId, int nodeId) { var h = FindHero(heroId); return h == null ? AssignResult.Invalid : HeroSystem.Assign(h, new Job { Kind = JobKind.Gather, NodeId = nodeId }); }
+        public AssignResult AssignExplore(int heroId, Vec2 p) { var h = FindHero(heroId); return h == null ? AssignResult.Invalid : HeroSystem.Assign(h, new Job { Kind = JobKind.Explore, Point = p }); }
+        public void Recall(int heroId) { var h = FindHero(heroId); if (h != null) HeroSystem.Recall(h); }
+        public void RecallAll() { foreach (var h in Heroes) HeroSystem.Recall(h); }
+
+        /// <summary>"Dünkü işler": boştaki herkes son toplama işine döner. Yollanan sayısını verir.</summary>
+        public int RepeatJobs()
+        {
+            int n = 0;
+            foreach (var h in Heroes) if (h.State == HeroState.Home && h.LastJob.Kind == JobKind.Gather && HeroSystem.Assign(h, h.LastJob) == AssignResult.Ok) n++;
+            return n;
+        }
+
+        public bool SetPriority(int heroId, int zombieId)
+        {
+            if (Zombies.IndexOf(zombieId) < 0) return false;
+            if (heroId == 0) { foreach (var h in Heroes) h.PriorityTarget = zombieId; return true; }
+            var x = FindHero(heroId); if (x == null) return false; x.PriorityTarget = zombieId; return true;
+        }
+
+        public BuildResult RepairHouse()
+        {
+            if (Cycle.Phase == Phase.Night || Cycle.Phase == Phase.Dusk) return BuildResult.NotNow;
+            if (HouseHp >= HouseMaxHp) return BuildResult.Invalid;
+            if (!TryPay(new Cost(Config.House.RepairWood, 0, 0, 0))) return BuildResult.NotEnough;
+            HouseHp = Math.Min(HouseMaxHp, HouseHp + Config.House.RepairHp); return BuildResult.Ok;
+        }
+
+        public BuildResult UpgradeHouse()
+        {
+            if (Cycle.Phase == Phase.Night || Cycle.Phase == Phase.Dusk) return BuildResult.NotNow;
+            if (HouseLevel >= Config.HouseLevels.Count) return BuildResult.Invalid;
+            var next = Config.HouseLevels[HouseLevel];
+            if (Cycle.Night < next.MinNight) return BuildResult.Locked;
+            if (!TryPay(next.Cost)) return BuildResult.NotEnough;
+            float gain = next.Hp - HouseMaxHp; HouseLevel++; HouseHp += gain; Storage.Capacity = next.Storage;
+            Events.Add(EventType.HouseUpgraded, HouseLevel); return BuildResult.Ok;
+        }
+
+        public int WeaponCost(int level) => level < Config.WeaponUpgrades.Costs.Length ? Config.WeaponUpgrades.Costs[level] : 0;
+
+        public BuildResult UpgradeWeapon(int heroId, bool damage)
+        {
+            var h = FindHero(heroId); if (h == null) return BuildResult.Invalid;
+            if (Cycle.Phase == Phase.Night || Cycle.Phase == Phase.Dusk) return BuildResult.NotNow;
+            int cost = WeaponCost(damage ? h.DamageLevel : h.RateLevel);
+            if (cost == 0) return BuildResult.LimitReached;
+            if (!Wallet.SpendGold(cost)) return BuildResult.NotEnough;
+            if (damage) h.DamageLevel++; else h.RateLevel++;
+            Events.Add(EventType.WeaponUpgraded, h.Id, damage ? 1 : 0); return BuildResult.Ok;
+        }
+
+        /// <summary>Şafak özetini kapatır, yeni günü başlatır.</summary>
+        public bool StartDay()
+        {
+            if (Cycle.Phase != Phase.Dawn) return false;
+            Cycle.Day++; if (!Cycle.LostLastNight) Cycle.Night++;
+            SetPhase(Phase.Day); Resources.NewDay(Cycle.Day);
+            foreach (var h in Heroes) if (h.State != HeroState.Down) h.State = HeroState.Home;
+            WelcomeWaiting();
+            foreach (var s in Survivors) if (!s.Found && s.FromDay == Cycle.Day) Events.Add(EventType.SurvivorWaiting, (int)s.Hero, 0, 0, s.Pos);
+            return true;
+        }
+
+        /// <summary>Hazır olan oyuncu gündüzü beklemeden bitirebilir.</summary>
+        public void SkipToDusk() { if (Cycle.Phase == Phase.Day) Cycle.Elapsed = Config.Day.DaySeconds; }
+
+        // ---- Adım ----
+
+        public void Step(float dt = Tick)
+        {
+            if (TimeStopped) return;
+            for (int i = 0; i < Zombies.Count; i++) { Zombies.PrevX[i] = Zombies.X[i]; Zombies.PrevY[i] = Zombies.Y[i]; }
+            Flow.Update(4000);
+            if (Cycle.Phase == Phase.Day || Cycle.Phase == Phase.Dusk) Tools.Step(dt);
+            StepPhase(dt);
+            ZGrid.Build(Zombies.X, Zombies.Y, Zombies.Count);
+            HeroSystem.Step(dt);
+            if (Zombies.Count > 0 || Projectiles.Count > 0) { StepProjectiles(dt); StepZombies(dt); Reap(); }
+        }
+
+        private void StepPhase(float dt)
+        {
+            Cycle.Elapsed += dt;
+            switch (Cycle.Phase)
+            {
+                case Phase.Day: if (Cycle.Elapsed >= Config.Day.DaySeconds) { SetPhase(Phase.Dusk); foreach (var h in Heroes) if (h.State == HeroState.Home) h.State = HeroState.ByFire; } break;
+                case Phase.Dusk: if (Cycle.Elapsed >= Config.Day.DuskSeconds) BeginNight(); break;
+                case Phase.Night:
+                    Waves.Step(dt, Zombies);
+                    if (HouseHp <= 0) EndNight(true); else if (Waves.Done && Zombies.Count == 0) EndNight(false);
+                    break;
+            }
+        }
+
+        private void SetPhase(Phase p) { Cycle.Phase = p; Cycle.Elapsed = 0; Events.Add(EventType.PhaseChanged, (int)p, Cycle.Night); }
+
+        private void BeginNight()
+        {
+            // Odun yetiyorsa ateş kendiliğinden yanar.
+            FireBurning = Storage.Take(ResourceKind.Wood, Config.HeroRules.FireWood);
+            Events.Add(FireBurning ? EventType.FireLit : EventType.FireMissing);
+            foreach (var h in Heroes)
+            {
+                if (h.Outside || h.State == HeroState.Down) continue;
+                bool ate = Storage.Take(ResourceKind.Food, Config.HeroRules.FoodPerHero);
+                h.Hp = Math.Max(h.Hp, ate ? h.MaxHp : h.MaxHp * Config.HeroRules.HungryHpFactor);
+                Events.Add(ate ? EventType.DinnerServed : EventType.DinnerMissing, h.Id);
+            }
+            NightKills = 0; Wallet.BeginNight(); SetPhase(Phase.Night); Waves.Begin(Cycle.Night);
+            foreach (var h in Heroes) if (h.State == HeroState.ByFire || h.State == HeroState.Home) HeroSystem.TakeRoof(h);
+        }
+
+        private void EndNight(bool lost)
+        {
+            Cycle.LostLastNight = lost; Waves.Stop();
+            if (lost) { Zombies.Clear(); Projectiles.Count = 0; Wallet.LoseHalfOfNight(); HouseHp = HouseMaxHp * Config.House.LostHp; Events.Add(EventType.HouseDestroyed); }
+            else HouseHp = Math.Min(HouseMaxHp, HouseHp + HouseMaxHp * Config.House.DawnHeal);
+            FireBurning = false; SetPhase(Phase.Dawn);
+            foreach (var h in Heroes)
+            {
+                h.Injured = false; h.PriorityTarget = 0;
+                if (h.State == HeroState.Down)
+                {
+                    h.Injured = true; h.Hp = h.MaxHp * Config.HeroRules.HungryHpFactor;
+                    h.Pos = h.Prev = HouseCenter + new Vec2(Config.Map.HouseHalf + 0.5f, 0); Events.Add(EventType.HeroRecovered, h.Id);
+                }
+                else if (h.Outside) continue; // sabaha çıktı: yükünü eve kendisi getirir
+                HeroSystem.GoHome(h);
+            }
+            var dir = Waves.NewDirectionTomorrow(lost ? Cycle.Night - 1 : Cycle.Night);
+            if (Waves.NewDirectionTomorrow(Cycle.Night + (lost ? 0 : 1)) is Direction soon) Events.Add(EventType.NewDirectionWarning, (int)soon, 1);
+            else if (dir.HasValue) Events.Add(EventType.NewDirectionWarning, (int)dir.Value, 0);
+        }
+
+        // ---- Mahsurlar ----
+
+        internal void CheckSurvivors(Hero finder)
+        {
+            foreach (var s in Survivors)
+            {
+                if (s.Found || Vec2.Distance(s.Pos, finder.Pos) > 4f) continue;
+                s.Found = true;
+                if (Heroes.Count < Level.Limits.Heroes)
+                {
+                    s.Joined = true; var h = AddHero(s.Hero, s.Pos); Events.Add(EventType.SurvivorFound, h.Id, 1, 0, s.Pos);
+                    HeroSystem.Recall(finder); h.State = HeroState.Returning; h.PathToHouse = true; // birlikte dönerler
+                }
+                else Events.Add(EventType.SurvivorFound, 0, 0, 0, s.Pos); // yer yok: işaretli kalır, sonra gelir
+                return;
+            }
+        }
+
+        private void WelcomeWaiting()
+        {
+            foreach (var s in Survivors)
+                if (s.Found && !s.Joined && Heroes.Count < Level.Limits.Heroes)
+                { s.Joined = true; var h = AddHero(s.Hero, HouseCenter + new Vec2(Config.Map.HouseHalf + 0.5f, 1)); Events.Add(EventType.HeroJoined, h.Id); }
+        }
+
+        public Hero AddHero(HeroKind kind, Vec2 pos)
+        {
+            var c = Config.Hero(kind);
+            var h = new Hero { Id = NextHeroId++, Kind = kind, Pos = pos, Prev = pos, Hp = c.Hp, MaxHp = c.Hp, Ammo = c.Magazine };
+            Heroes.Add(h); return h;
+        }
+
+        // ---- Savaş ----
+
+        public void HitZombie(int i, float damage, float stun, Vec2 from, bool ignoreArmor = false)
+        {
+            if (Zombies.Hp[i] <= 0) return;
+            float d = Config.Zombies[Zombies.Kind[i]].Armor; d = Damage.AfterArmor(damage, d, Config.HeroRules.ArmorMinFactor, ignoreArmor);
+            Zombies.Hp[i] -= d; Zombies.Flash[i] = 0.12f; if (stun > Zombies.Stun[i]) Zombies.Stun[i] = stun;
+            Events.Add(EventType.ZombieHit, Zombies.Id[i], 0, d, from, Zombies.Pos(i));
+        }
+
+        private void StepProjectiles(float dt)
+        {
+            for (int i = Projectiles.Count - 1; i >= 0; i--)
+            {
+                Projectiles.Age[i] += dt; if (Projectiles.Age[i] < Projectiles.Life[i]) continue;
+                var at = Projectiles.To[i]; float splash = Projectiles.Splash[i];
+                if (splash > 0) { for (int z = 0; z < Zombies.Count; z++) if (Vec2.DistanceSq(Zombies.Pos(z), at) <= splash * splash) HitZombie(z, Projectiles.Damage[i], Projectiles.Stun[i], Projectiles.From[i]); }
+                else { int z = ZGrid.Nearest(Zombies, at, 0.9f); if (z >= 0) HitZombie(z, Projectiles.Damage[i], Projectiles.Stun[i], Projectiles.From[i]); }
+                Events.Add(EventType.ProjectileLanded, (int)Projectiles.Kind[i], 0, splash, Projectiles.From[i], at);
+                Projectiles.RemoveAt(i);
+            }
+        }
+
+        private void StepZombies(float dt)
+        {
+            Kernels.Separate(Zombies, ZGrid);
+            var z = Zombies; float sight = Config.HeroRules.ZombieSightRange;
+            for (int i = 0; i < z.Count; i++)
+            {
+                if (z.Hp[i] <= 0) continue;
+                var cfg = Config.Zombies[z.Kind[i]]; var p = z.Pos(i);
+                if (z.Flash[i] > 0) z.Flash[i] -= dt;
+                if (z.AttackTimer[i] > 0) z.AttackTimer[i] -= dt;
+                z.Attacking[i] = false;
+                if (z.Stun[i] > 0) { z.Stun[i] -= dt; Slide(i, z.PushX[i], z.PushY[i]); continue; }
+
+                Vec2 dir = default; bool chasing = false;
+                Hero? prey = null; float best = sight * sight;
+                foreach (var h in Heroes) { if (!h.Outside) continue; float d = Vec2.DistanceSq(h.Pos, p); if (d < best) { best = d; prey = h; } }
+                if (prey != null)
+                {
+                    if (best <= ZombieReach * ZombieReach) { Attack(i, cfg, prey.Pos); if (z.AttackTimer[i] == cfg.AttackInterval) HurtHero(prey, cfg.Damage * z.Mult[i]); Slide(i, z.PushX[i], z.PushY[i]); continue; }
+                    dir = (prey.Pos - p).Normalized; chasing = Grid.At(p + dir) == BuildGrid.Free; // arada sur varsa sürüyle gider
+                }
+                if (!chasing)
+                {
+                    if (DistanceToHouse(p) <= ZombieReach)
+                    {
+                        Attack(i, cfg, HouseCenter);
+                        if (z.AttackTimer[i] == cfg.AttackInterval) { float d = cfg.Damage * z.Mult[i]; HouseHp -= d; Events.Add(EventType.HouseDamaged, z.Id[i], 0, d, p); }
+                        Slide(i, z.PushX[i], z.PushY[i]); continue;
+                    }
+                    int cx = (int)p.X, cy = (int)p.Y;
+                    if (Flow.Next(cx, cy, out int nx, out int ny))
+                    {
+                        int id = Grid.At(nx, ny);
+                        if (id > 0)
+                        {
+                            var s = Grid.Find(id)!; Attack(i, cfg, s.Center);
+                            if (z.AttackTimer[i] == cfg.AttackInterval) HurtStructure(s, cfg.Damage * z.Mult[i]);
+                            Slide(i, z.PushX[i], z.PushY[i]); continue;
+                        }
+                        // Birkaç kare ileriye bakmak, kare kare zikzakı yumuşatır.
+                        for (int k = 0; k < 3 && Flow.Next(nx, ny, out int ax, out int ay) && Grid.At(ax, ay) == BuildGrid.Free; k++) { nx = ax; ny = ay; }
+                        dir = (new Vec2(nx + 0.5f, ny + 0.5f) - p).Normalized;
+                    }
+                    else dir = (HouseCenter - p).Normalized;
+                }
+                z.FacingX[i] = dir.X; z.FacingY[i] = dir.Y; z.Anim[i] += cfg.Speed * dt;
+                Slide(i, dir.X * cfg.Speed * dt + z.PushX[i], dir.Y * cfg.Speed * dt + z.PushY[i]);
+            }
+        }
+
+        private void Attack(int i, ZombieConfig cfg, Vec2 at)
+        {
+            var d = (at - Zombies.Pos(i)).Normalized; Zombies.FacingX[i] = d.X; Zombies.FacingY[i] = d.Y; Zombies.Attacking[i] = true;
+            if (Zombies.AttackTimer[i] <= 0) { Zombies.AttackTimer[i] = cfg.AttackInterval; Events.Add(EventType.ZombieAttack, Zombies.Id[i], 0, cfg.Damage, Zombies.Pos(i), at); }
+        }
+
+        /// <summary>Dolu kareye girmeden ilerler; çarparsa eksen eksen kayar.</summary>
+        private void Slide(int i, float dx, float dy)
+        {
+            float x = Zombies.X[i], y = Zombies.Y[i];
+            float nx = Math.Max(0.5f, Math.Min(Config.Map.Width - 0.5f, x + dx)), ny = Math.Max(0.5f, Math.Min(Config.Map.Height - 0.5f, y + dy));
+            if (Grid.At((int)nx, (int)ny) == BuildGrid.Free) { Zombies.X[i] = nx; Zombies.Y[i] = ny; }
+            else if (Grid.At((int)nx, (int)y) == BuildGrid.Free) Zombies.X[i] = nx;
+            else if (Grid.At((int)x, (int)ny) == BuildGrid.Free) Zombies.Y[i] = ny;
+        }
+
+        private void HurtHero(Hero h, float d)
+        {
+            h.Hp -= d; if (h.Hp > 0) return;
+            h.Hp = 0; h.State = HeroState.Down; h.Cargo = 0; h.Job = default; h.Path.Clear();
+            if (h.Tool != null) { h.Tool.Holder = 0; h.Tool = null; }
+            Events.Add(EventType.HeroDown, h.Id, 0, 0, h.Pos);
+        }
+
+        private void HurtStructure(Structure s, float d)
+        {
+            s.Hp -= d; Events.Add(EventType.StructureDamaged, s.Id, 0, d, s.Center);
+            if (s.Hp > 0) return;
+            Grid.Remove(s); Events.Add(EventType.StructureDestroyed, s.Id, (int)s.Kind, 0, s.Center); Events.Add(EventType.StructuresChanged);
+        }
+
+        /// <summary>Ölenleri siler; altın ve XP tam bu anda yazılır.</summary>
+        private void Reap()
+        {
+            for (int i = Zombies.Count - 1; i >= 0; i--)
+            {
+                if (Zombies.Hp[i] > 0) continue;
+                var cfg = Config.Zombies[Zombies.Kind[i]]; int gold = cfg.Gold * Zombies.Mult[i]; var p = Zombies.Pos(i);
+                Wallet.AddZombieGold(gold); NightKills += Zombies.Mult[i];
+                Events.Add(EventType.ZombieDied, Zombies.Id[i], (int)cfg.Kind, 0, p, new Vec2(Zombies.FacingX[i], Zombies.FacingY[i])); Events.Add(EventType.CoinDropped, gold, 0, gold, p);
+                if (Level.Add(gold) > 0) Events.Add(EventType.LevelUp, Level.Level);
+                Zombies.RemoveAt(i);
+            }
+        }
+    }
+}

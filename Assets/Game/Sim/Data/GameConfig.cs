@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace ZombieDefense.Sim
+{
+    public enum ResourceKind { Wood, Stone, Iron, Food }
+    public enum NodeKind { Tree, Rock, Iron, Gold, Bush, FruitTree }
+    public enum ToolKind { None, Axe, Pickaxe }
+    public enum ZombieKind { Walker, Runner, Jumper, Spitter, Armored }
+    public enum HeroKind { Pistol, Sling, Archer, Stone, Inventor, Shotgun }
+    public enum WallTier { Wood, Stone, Iron }
+    public enum Direction { East, North, South, West }
+
+    public struct Cost
+    {
+        public int Wood, Stone, Iron, Gold;
+        public Cost(int wood, int stone, int iron, int gold) { Wood = wood; Stone = stone; Iron = iron; Gold = gold; }
+        public static Cost operator *(Cost c, int k) => new Cost(c.Wood * k, c.Stone * k, c.Iron * k, c.Gold * k);
+        public static Cost operator +(Cost a, Cost b) => new Cost(a.Wood + b.Wood, a.Stone + b.Stone, a.Iron + b.Iron, a.Gold + b.Gold);
+        /// <summary>Oranlı bedel, yukarı yuvarlanır (onarım).</summary>
+        public Cost ScaledUp(float f) => new Cost(Up(Wood, f), Up(Stone, f), Up(Iron, f), Up(Gold, f));
+        /// <summary>Yarısı, aşağı yuvarlanır (iade).</summary>
+        public Cost Half() => new Cost(Wood / 2, Stone / 2, Iron / 2, Gold / 2);
+        /// <summary>a - b, eksiye düşmez.</summary>
+        public static Cost Minus(Cost a, Cost b) => new Cost(Math.Max(0, a.Wood - b.Wood), Math.Max(0, a.Stone - b.Stone), Math.Max(0, a.Iron - b.Iron), Math.Max(0, a.Gold - b.Gold));
+        private static int Up(int v, float f) => (int)Math.Ceiling(v * f - 1e-4f);
+    }
+
+    public sealed class MapConfig
+    {
+        public float Width, Height, HouseX, HouseY, HouseHalf, StartVisionRadius, HeroVisionRadius;
+        public int TreeCount, RichVeinEvery; public float RichVeinFactor;
+    }
+    public sealed class DayConfig
+    {
+        public float DaySeconds, DuskSeconds, SpawnBaseSeconds, SpawnPerNightSeconds, SpawnMaxSeconds;
+    }
+    public sealed class WaveConfig
+    {
+        public float BaseCount, Growth;
+        public int[] BloodMoonNights = Array.Empty<int>();
+        public float BloodMoonCount, BloodMoonHp;
+        public float SpawnMin, SpawnMax, EarlySpawnDistance;
+        public int EarlySpawnNights;
+        public List<DirectionShare> Directions = new List<DirectionShare>();
+    }
+    public sealed class DirectionShare { public int FromNight; public float East, North, South, West; }
+    public sealed class ZombieConfig
+    {
+        public ZombieKind Kind; public bool Enabled; public int FirstNight; public float Share;
+        public float Hp, Speed; public int Gold; public float Damage, AttackInterval, Armor;
+    }
+    public sealed class HeroConfig
+    {
+        public HeroKind Kind; public bool Enabled; public string Name = "";
+        public float Hp, Damage, Rate, Range; public int Pellets, Magazine; public float ReloadSeconds;
+        public float ProjectileSpeed, StunSeconds, SplashRadius;
+        public int GatherSkill, HuntSkill, ScienceSkill;
+    }
+    public sealed class HeroRules
+    {
+        public float Speed, TurnaroundSeconds, SkillStep, InjuredFactor, ZombieSightRange, ArmorMinFactor;
+        public float NoFireRateFactor; public int FireWood, FoodPerHero; public float HungryHpFactor;
+    }
+    public sealed class NodeConfig
+    {
+        public NodeKind Kind; public float Distance, Seconds; public int Load, Amount, RegrowDays;
+        public ToolKind Tool; public int MinToolTier;
+    }
+    public sealed class ToolConfig { public float Speed; public Cost Cost; public int PlayerLevel; public bool NeedsResearch; }
+    public sealed class WallConfig { public WallTier Tier; public float Hp; public Cost Cost; }
+    public sealed class BuildConfig
+    {
+        public float StartRadius, MaxRadius; public int MaxWalls, WallLevel, TowerLevel; public float PathCostPerHp;
+        public int[] TowerGold = Array.Empty<int>(); public Cost TowerCost; public float TowerHp;
+    }
+    public sealed class HouseLevel { public float Hp; public int Storage; public Cost Cost; public int MinNight; }
+    public sealed class HouseRules { public int RepairWood; public float RepairHp, DawnHeal, LostHp; }
+    public sealed class PlayerLevelConfig { public int Xp, Heroes, Towers, Traps; }
+    public sealed class SurvivorConfig { public HeroKind Hero; public bool Enabled; public int FromDay; public float[][] Spots = Array.Empty<float[]>(); }
+    public sealed class UpgradeConfig { public float DamageStep, RateStep; public int[] Costs = Array.Empty<int>(); }
+
+    /// <summary>Bütün denge sayıları. Kaynağı Assets/Data/Resources/balance.json.</summary>
+    public sealed class GameConfig
+    {
+        public MapConfig Map = new MapConfig();
+        public DayConfig Day = new DayConfig();
+        public WaveConfig Wave = new WaveConfig();
+        public List<ZombieConfig> Zombies = new List<ZombieConfig>();
+        public List<HeroConfig> Heroes = new List<HeroConfig>();
+        public HeroRules HeroRules = new HeroRules();
+        public List<NodeConfig> Nodes = new List<NodeConfig>();
+        public float ToolCraftSeconds;
+        public List<ToolConfig> Tools = new List<ToolConfig>();
+        public List<WallConfig> Walls = new List<WallConfig>();
+        public BuildConfig Build = new BuildConfig();
+        public List<HouseLevel> HouseLevels = new List<HouseLevel>();
+        public HouseRules House = new HouseRules();
+        public List<PlayerLevelConfig> PlayerLevels = new List<PlayerLevelConfig>();
+        public List<SurvivorConfig> Survivors = new List<SurvivorConfig>();
+        public UpgradeConfig WeaponUpgrades = new UpgradeConfig();
+
+        public ZombieConfig Zombie(ZombieKind k) => Zombies[(int)k];
+        public HeroConfig Hero(HeroKind k) => Heroes[(int)k];
+        public NodeConfig Node(NodeKind k) => Nodes[(int)k];
+
+        public static GameConfig Parse(string json)
+        {
+            GameConfig? c;
+            try
+            {
+                c = JsonConvert.DeserializeObject<GameConfig>(json, new JsonSerializerSettings
+                {
+                    MissingMemberHandling = MissingMemberHandling.Error,       // yazım hatası sessizce geçmesin
+                    ObjectCreationHandling = ObjectCreationHandling.Replace
+                });
+            }
+            catch (JsonException e) { throw new ConfigException("balance.json okunamadı: " + e.Message); }
+            if (c == null) throw new ConfigException("balance.json boş");
+            c.Validate();
+            return c;
+        }
+
+        private void Validate()
+        {
+            Check(Map.Width > 0 && Map.Height > 0, "Map: boyut pozitif olmalı");
+            Check(Map.HouseX > Map.HouseHalf && Map.HouseX < Map.Width - Map.HouseHalf && Map.HouseY > Map.HouseHalf && Map.HouseY < Map.Height - Map.HouseHalf, "Map: ev haritanın dışında");
+            Check(Day.DaySeconds > 0 && Day.DuskSeconds > 0 && Day.SpawnBaseSeconds > 0, "Day: süreler pozitif olmalı");
+            Check(Wave.BaseCount >= 1 && Wave.Growth >= 1, "Wave: BaseCount ve Growth en az 1 olmalı");
+            Check(Wave.Directions.Count > 0 && Wave.Directions[0].FromNight == 1, "Wave.Directions 1. geceden başlamalı");
+            foreach (var d in Wave.Directions)
+                Check(Math.Abs(d.East + d.North + d.South + d.West - 1f) < 0.001f, $"Wave.Directions gece {d.FromNight}: toplam 1 olmalı");
+            InOrder(Zombies, z => (int)z.Kind, typeof(ZombieKind), "Zombies");
+            InOrder(Heroes, h => (int)h.Kind, typeof(HeroKind), "Heroes");
+            InOrder(Nodes, n => (int)n.Kind, typeof(NodeKind), "Nodes");
+            InOrder(Walls, w => (int)w.Tier, typeof(WallTier), "Walls");
+            foreach (var z in Zombies) Check(z.Hp > 0 && z.Speed > 0 && z.AttackInterval > 0, $"Zombies.{z.Kind}: can, hız ve aralık pozitif olmalı");
+            foreach (var h in Heroes) Check(h.Hp > 0 && h.Rate > 0 && h.Range > 0 && h.Pellets > 0, $"Heroes.{h.Kind}: can, atış hızı, menzil ve saçma pozitif olmalı");
+            foreach (var n in Nodes) Check(n.Seconds > 0 && n.Load > 0, $"Nodes.{n.Kind}: süre ve yük pozitif olmalı");
+            Check(Tools.Count == 4, "Tools: 4 seviye olmalı");
+            Check(HouseLevels.Count > 0, "HouseLevels boş");
+            Check(PlayerLevels.Count > 0 && PlayerLevels[0].Xp == 0, "PlayerLevels 0 XP ile başlamalı");
+            for (int i = 1; i < PlayerLevels.Count; i++)
+                Check(PlayerLevels[i].Xp > PlayerLevels[i - 1].Xp, $"PlayerLevels {i + 1}: XP artmalı");
+            foreach (var s in Survivors) Check(s.Spots.Length > 0, $"Survivors.{s.Hero}: en az bir yer gerekli");
+            Check(HeroRules.Speed > 0 && HeroRules.InjuredFactor > 0, "HeroRules: hızlar pozitif olmalı");
+        }
+
+        private static void InOrder<T>(List<T> list, Func<T, int> key, Type e, string name)
+        {
+            Check(list.Count == Enum.GetValues(e).Length, $"{name}: {Enum.GetValues(e).Length} satır olmalı, {list.Count} var");
+            for (int i = 0; i < list.Count; i++) Check(key(list[i]) == i, $"{name}[{i}]: sıra {Enum.GetName(e, i)} olmalı");
+        }
+
+        private static void Check(bool ok, string message) { if (!ok) throw new ConfigException("balance.json hatalı: " + message); }
+    }
+
+    public sealed class ConfigException : Exception { public ConfigException(string m) : base(m) { } }
+}
