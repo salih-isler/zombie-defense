@@ -23,7 +23,7 @@
 | 1 Sürü | ✅ | Yazıldı; model ve VAT yerine geçici, kodla sallanan kutu zombi var. 15 dk ölçüm modu hazır |
 | 2 Kahraman ve ateş | ✅ | Yazıldı; kodla canlanan geçici model. Ses yok |
 | 3 Kaynak | ✅ | Yazıldı; geçici görünüş |
-| 4 Gece-gündüz | ✅ | Yazıldı; sürükleyerek çatı yeri değiştirme arayüzü eksik |
+| 4 Gece-gündüz | ✅ | Yazıldı; çatı yeri sürükleyerek değil, seçip köşeye dokunarak değişiyor |
 | 5 ve sonrası | Başlanmadı (Aşama 4 karar noktası bekleniyor) | |
 
 Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek kütüphanelerine karşı **derlenerek** denetlendi. Gölgelendiriciler, sahne kurulumu ve APK henüz sınanmadı.

@@ -126,6 +126,7 @@ namespace ZombieDefense.App
         {
             if (_build != null) { _build.Tap(s, x => _hud.OpenStructure(x)); return; }
             foreach (var h in _w.Heroes) if (h.State != HeroState.Home && Near(s, WorldView.V(h.Pos, h.State == HeroState.OnRoof ? WorldView.RoofHeight + 0.9f : 0.9f), 1.3f)) { SelectHero(h.Id); return; }
+            var roof = _w.FindHero(_selected); if (roof != null && roof.State == HeroState.OnRoof) for (int i = 0; i < World.RoofSlots; i++) if (Near(s, WorldView.V(_w.RoofPosition(i), WorldView.RoofHeight), 1.1f)) { _w.HeroSystem.SetRoofSlot(roof, i); return; }
             if (_w.Cycle.Phase == Phase.Night) { int best = -1; float bd = float.MaxValue; for (int i = 0; i < _w.Zombies.Count; i++) { var p = WorldView.V(_w.Zombies.Pos(i), 0.9f); if (!Near(s, p, 1.6f)) continue; float d = Pixels(s, p); if (d < bd) { bd = d; best = i; } } if (best >= 0) { _w.SetPriority(_selected, _w.Zombies.Id[best]); _hud.Toast("Öncelikli hedef"); return; } }
             if (!Rig.Ground(s, out var g)) return; var at = new Vec2(g.x, g.z); var hero = _w.FindHero(_selected);
             foreach (var n in _w.Resources.Nodes) if (_w.Fog.IsSeen(n.Pos) && Near(s, WorldView.V(n.Pos, 0.9f), 1.9f)) { if (hero == null) _hud.Toast("Önce bir adam seç."); else Report(_w.AssignGather(hero.Id, n.Id)); return; }
