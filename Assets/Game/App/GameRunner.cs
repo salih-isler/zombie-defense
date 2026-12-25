@@ -12,7 +12,7 @@ using EventType = ZombieDefense.Sim.EventType;
 namespace ZombieDefense.App
 {
     /// <summary>Açılış ve ana döngü: girdi → komut → sabit adım → olaylar → çizim.</summary>
-    public sealed class GameRunner : MonoBehaviour, IGameActions
+    public sealed partial class GameRunner : MonoBehaviour, IGameActions
     {
         public GameAssets Assets; public CameraRig Rig; public UIDocument Document;
         private World _w; private GameConfig _config; private WorldView _view; private Hud _hud; private TouchInput _input; private QualityScaler _quality; private PerfLog _perf; private EffectsPool _fx; private ZombieRenderer _zombies; private BuildController _build;
@@ -25,6 +25,7 @@ namespace ZombieDefense.App
             _fx = new EffectsPool(Assets.Crowd) { CoinArrived = () => _hud.PulseGold() }; _zombies = new ZombieRenderer(Assets.Crowd);
             _input.Blocked = p => _hud.IsOver(p) || _hud.WindowOpen; _input.Tap += OnTap; _input.DragStart += p => _build?.DragStart(p); _input.Drag += (a, b) => { if (_build == null || !_build.Drag(b)) Rig.Drag(a, b); }; _input.DragEnd += _ => _build?.DragEnd(); _input.Pinch += f => Rig.Zoom(f);
             _quality.Changed += ApplyQuality;
+            if (StartAutopilot()) return;
             var save = GameStorage.Main.Read(); Use(save != null ? save.Restore(_config) : NewWorld()); if (_w.Cycle.Phase == Phase.Dawn) _hud.OpenDawn();
         }
 

@@ -70,6 +70,14 @@ namespace ZombieDefense.Editor
 
     public static class ApkBuilder
     {
+        /// <summary>Bilgisayarda ekran görüntüsü denemesi için hızlı derleme: -otomatik klasör ile çalıştırılır.</summary>
+        public static void BuildDesktop()
+        {
+            ProjectSetup.Run(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Oyun.unity" }, locationPathName = "Build/Masaustu/Zombi.exe", target = BuildTarget.StandaloneWindows64 });
+            if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) throw new BuildFailedException($"Masaüstü derlemesi başarısız: {r.summary.totalErrors} hata");
+        }
+
         [MenuItem("Zombi/APK üret")]
         public static void Build()
         {
