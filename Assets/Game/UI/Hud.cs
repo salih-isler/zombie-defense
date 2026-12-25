@@ -52,7 +52,7 @@ namespace ZombieDefense.UI
             var top = Box(_safe); top.pickingMode = PickingMode.Ignore; top.style.flexDirection = FlexDirection.Row; top.style.justifyContent = Justify.SpaceBetween; top.style.alignItems = Align.FlexStart;
             var left = Card(top, Panel); _level = Text(left, "", 20, true); _xpFill = Bar(left, 150, 8, new Color(0.4f, 0.7f, 1f)); _fps = Text(left, "", 13);
             var mid = Card(top, Panel); mid.style.alignItems = Align.Center; _phase = Text(mid, "", 22, true); _houseFill = Bar(mid, 280, 14, Good); _houseText = Text(mid, "", 14);
-            var res = Card(top, Panel); res.style.minWidth = 210; _gold = Resource(res, "Altın", new Color(1f, 0.8f, 0.2f)); _gold.style.color = Accent; _wood = Resource(res, "Odun", new Color(0.62f, 0.42f, 0.25f)); _stone = Resource(res, "Taş", new Color(0.66f, 0.66f, 0.68f)); _iron = Resource(res, "Demir", new Color(0.5f, 0.62f, 0.78f)); _food = Resource(res, "Yiyecek", new Color(0.85f, 0.3f, 0.25f));
+            var res = Card(top, Panel); res.style.minWidth = 240; _gold = Resource(res, "Altın", "altin"); _gold.style.color = Accent; _wood = Resource(res, "Odun", "odun"); _stone = Resource(res, "Taş", "tas"); _iron = Resource(res, "Demir", "demir"); _food = Resource(res, "Yiyecek", "yiyecek");
             _toasts = Box(_safe); _toasts.pickingMode = PickingMode.Ignore; _toasts.style.position = Position.Absolute; _toasts.style.top = 100; _toasts.style.left = 0; _toasts.style.right = 0; _toasts.style.alignItems = Align.Center;
             _heroes = Box(_safe); _heroes.pickingMode = PickingMode.Ignore; _heroes.style.position = Position.Absolute; _heroes.style.left = 0; _heroes.style.bottom = 0; _heroes.style.flexDirection = FlexDirection.Row;
             _side = Box(_safe); _side.pickingMode = PickingMode.Ignore; _side.style.position = Position.Absolute; _side.style.right = 0; _side.style.bottom = 0; _side.style.alignItems = Align.FlexEnd;
@@ -66,10 +66,11 @@ namespace ZombieDefense.UI
             }
             _window = Card(_safe, new Color(0.09f, 0.11f, 0.13f, 0.97f), 20); _window.style.position = Position.Absolute; _window.style.left = Length.Percent(22); _window.style.right = Length.Percent(22); _window.style.top = Length.Percent(14); _window.style.maxHeight = Length.Percent(80); Show(_window, false);
         }
-        /// <summary>Kaynak satırı: renk karesi, ad ve sağa yaslı miktar. Renkler evdeki yığınlarla aynıdır.</summary>
-        private static Label Resource(VisualElement p, string name, Color c)
+        /// <summary>Kaynak satırı: simge, ad ve sağa yaslı miktar. Simgeleri Tools/ikon_uret.py çizer.</summary>
+        private static Label Resource(VisualElement p, string name, string file)
         {
-            var r = Row(p); r.style.flexWrap = Wrap.NoWrap; r.pickingMode = PickingMode.Ignore; var icon = Box(r); icon.pickingMode = PickingMode.Ignore; icon.style.width = icon.style.height = 18; icon.style.marginRight = 8; icon.style.backgroundColor = c; Round(icon, 4);
+            var r = Row(p); r.style.flexWrap = Wrap.NoWrap; r.pickingMode = PickingMode.Ignore; var icon = Box(r); icon.pickingMode = PickingMode.Ignore; icon.style.width = icon.style.height = 44; icon.style.marginRight = 10; icon.style.marginTop = icon.style.marginBottom = 1; icon.style.flexShrink = 0;
+            var image = Resources.Load<Texture2D>("Ikonlar/" + file); if (image == null) Debug.LogError("Simge yok: " + file); icon.style.backgroundImage = new StyleBackground(image);
             Text(r, name, 20).style.flexGrow = 1; return Text(r, "", 22, true);
         }
         private static VisualElement Row(VisualElement p) { var r = Box(p); r.style.flexDirection = FlexDirection.Row; r.style.flexWrap = Wrap.Wrap; r.style.alignItems = Align.Center; return r; }

@@ -52,7 +52,7 @@ namespace ZombieDefense.View
             for (int i = 0; i < World.RoofSlots; i++) Box(_world, V(_w.RoofPosition(i), h - 0.07f), new Vector3(1.4f, 0.14f, 1.4f), new Color(0.52f, 0.37f, 0.25f));
             Box(_world, c + new Vector3(0, FloorHeight + 0.015f, -1.6f), new Vector3(4.4f, 0.02f, 2.6f), new Color(0.55f, 0.22f, 0.2f));
             foreach (int k in new[] { -1, 1 }) { Box(_world, c + new Vector3(k * 3.1f, 0.25f, -1.6f), new Vector3(1f, 0.3f, 1.7f), new Color(0.35f, 0.45f, 0.6f)); Box(_world, c + new Vector3(k * 3.1f, 0.45f, -1f), new Vector3(0.7f, 0.14f, 0.4f), new Color(0.9f, 0.88f, 0.82f)); }
-            // Depo: her 10 birim için bir parça, renkler sağ üstteki listeyle aynı.
+            // Depo: her 10 birim için bir parça, sırası: odun, taş, demir, yiyecek, altın.
             _piles.Clear(); var colors = new[] { new Color(0.62f, 0.42f, 0.25f), new Color(0.66f, 0.66f, 0.68f), new Color(0.5f, 0.62f, 0.78f), new Color(0.85f, 0.3f, 0.25f), new Color(1f, 0.8f, 0.2f) };
             for (int p = 0; p < 5; p++)
             {
