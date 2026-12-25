@@ -24,6 +24,7 @@ namespace ZombieDefense.Sim
                 {
                     int v = grid.At(cx, cy);
                     if (v != BuildGrid.Free && v != ignoreId) return BuildResult.Blocked;
+                    if (Math.Abs(cx + 0.5f - c.Map.Door.X) < 1f && Math.Abs(cy + 0.5f - c.Map.Door.Y) < 1f) return BuildResult.Blocked; // kapının önü boş kalır
                 }
             if (kind == StructureKind.Tower)
                 foreach (var s in grid.Structures)

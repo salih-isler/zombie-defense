@@ -74,8 +74,8 @@ Telefonda kısa oturum gerekir: bir gün-gece turu yaklaşık **3,5 dakika**.
 
 | Evre | Süre | Ne olur |
 |---|---|---|
-| Gündüz | 120 sn | Etrafı keşfet, kaynak topla, avlan, alet üret, araştır, ev ve silah geliştir |
-| Alacakaranlık | 20 sn | Işık turuncuya döner, "HERKES EVE" butonu parlar; dönenler ateş başında yer ve ısınır |
+| Gündüz | 600 sn (hız tuşu: 1x, 2x, 5x, 10x) | Etrafı keşfet, kaynak topla, avlan, alet üret, araştır, ev ve silah geliştir |
+| Alacakaranlık | 20 sn | Işık turuncuya döner, herkes kendiliğinden eve döner; dönenler ateş başında yer ve ısınır |
 | Gece | 45–90 sn | Zombiler gelir, evdekiler ateş eder |
 | Şafak | oyuncu geçer | Özet ve isteğe bağlı "2x altın" reklamı |
 
@@ -91,7 +91,7 @@ Oyun her şafakta kaydedilir. Telefon çalarsa veya uygulama arka plana geçerse
 | "Dünkü işler" butonu | Herkes bir önceki günün işine döner |
 | Seçiliyken sisli yere dokun | Keşfe yolla |
 | Çekiç butonu | İnşa modu (Bölüm 2.6) |
-| Eve veya "HERKES EVE" butonuna dokun | Geri çağır |
+| Adam seçiliyken eve dokun | O adamı geri çağır (hava kararınca herkes kendiliğinden döner) |
 | Gece bir zombiye dokun | Öncelikli hedef yap |
 | Tek parmak sürükle / iki parmak | Kaydır / yakınlaştır |
 
@@ -174,7 +174,7 @@ Bir kahramanın bir günde topladığı (yol dahil):
 
 ### 2.6 Ev ve serbest inşa
 
-**Ev:** Tek katlı, düz çatılı. Kahramanlar gece çatıda durur: dört köşe ve ortada iki yer. Oyuncu kahramanı sürükleyip yerini değiştirir.
+**Ev:** Tek katlı, üstü açık: içerideki depo yığınları ve adamlar hep görünür. Kahramanlar gece duvar kenarındaki nöbet platformlarında durur: dört köşe, doğu ve batı ortası. (Belgede "çatı" geçen yerler bu platformlardır.) Oyuncu kahramanı sürükleyip yerini değiştirir.
 
 | Ev seviyesi | Can | Depo (her kaynaktan) | Bedel | En erken gece |
 |---|---|---|---|---|
@@ -370,7 +370,7 @@ Tezgâh evin içindedir. Yeni silahlar, taretler ve aletler burada açılır. Bi
 3. Kahraman günde `2 x Bilim` puan üretir, karakter seviyesi başına +%10. Tabancalı 2, Mucit 10 puanla başlar.
 4. Puan dolunca araştırma açılır; yarım kalan araştırma kaybolmaz.
 
-Evin çatısı, kameraya yaklaşınca veya tezgâha dokununca yumuşakça saydamlaşır; Mucit içeride çalışırken görünür.
+Evin üstü açık olduğu için Mucit içeride çalışırken görünür.
 
 | Aşama | Araştırma | Puan | Ne açar |
 |---|---|---|---|

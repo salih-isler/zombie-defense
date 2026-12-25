@@ -28,6 +28,10 @@
 
 Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek kütüphanelerine karşı **derlenerek** denetlendi. Gölgelendiriciler, sahne kurulumu ve APK henüz sınanmadı.
 
+**Gün uzunluğu:** Gündüz 10 dakika (600 sn). Günlük kazanç aynı kalsın diye `balance.json`'daki toplama süreleri uzatıldı, alet hızları 1 / 1,25 / 1,5 / 1,75 oldu; OYUN_PLANI §2.5'teki saniyeler eskidir, günlük miktarlar geçerlidir. Oyuncu 1x, 2x, 5x, 10x hız seçer; gece 1x başlar.
+
+**Tek kapı:** Doğu duvarının ortasında (`World.Door`). Herkes oradan girip çıkar, önüne yapı kurulamaz.
+
 **Lisans açılınca ilk iş:** `ProjectSetup.Run` ile sahneyi kurmak, `ApkBuilder.Build` ile APK üretmek.
 
 **Denge robotunun bulduğu** (`Tests/Balance`; 12 gece, 12 oyun, kule yok)
@@ -231,7 +235,7 @@ Hedef tutmazsa sıra: üçgen sayısı → çözünürlük → simülasyon 20 ad
 | 4.5 | `PlayerLevel`, `Xp`, `UnitLimits` (D4 dahil) | |
 | 4.6 | Sur: sürükleyerek dizme, köşe, kapı, yükselt/onar/taşı/yık | Kapalı ev uyarısı |
 | 4.7 | `FogOfWar`, keşif, Sapancı'nın bulunması | |
-| 4.8 | Alacakaranlık: "HERKES EVE", ateş başı, çatıya çıkma, çatı yerleri | |
+| 4.8 | Alacakaranlık: kendiliğinden eve dönüş, ateş başı, nöbet platformları | |
 | 4.9 | Yakalanma, düşme, yaralılık | Tek kahraman hiç kilitlenmiyor |
 | 4.10 | Ana ekran, kenar okları, şafak özeti, seviye kutlaması | |
 | 4.11 | `SaveSystem` (temel) | Yazarken kapatma testi |

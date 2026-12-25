@@ -67,6 +67,7 @@ namespace ZombieDefense.Sim
 
         public ResourceNode? FindNode(int id) => id >= 0 && id < Resources.Nodes.Count ? Resources.Nodes[id] : null;
         public Hero? FindHero(int id) { foreach (var h in Heroes) if (h.Id == id) return h; return null; }
+        public Vec2 Door => Config.Map.Door;
         public float DistanceToHouse(Vec2 p)
         {
             float dx = Math.Max(0, Math.Abs(p.X - Config.Map.HouseX) - Config.Map.HouseHalf), dy = Math.Max(0, Math.Abs(p.Y - Config.Map.HouseY) - Config.Map.HouseHalf);
@@ -79,7 +80,8 @@ namespace ZombieDefense.Sim
             {
                 case 0: return HouseCenter + new Vec2(e, e); case 1: return HouseCenter + new Vec2(e, -e);
                 case 2: return HouseCenter + new Vec2(-e, e); case 3: return HouseCenter + new Vec2(-e, -e);
-                case 4: return HouseCenter + new Vec2(1, 0); default: return HouseCenter + new Vec2(-1, 0);
+                case 4: return HouseCenter + new Vec2(e, 1.6f); // kapının yanı
+                 default: return HouseCenter + new Vec2(-e, 0); // ortası boş: evin içi görünür
             }
         }
         public float FireRate(Hero h) => Config.Hero(h.Kind).Rate * (1f + Config.WeaponUpgrades.RateStep * h.RateLevel)
@@ -99,6 +101,7 @@ namespace ZombieDefense.Sim
         public AssignResult AssignGather(int heroId, int nodeId) { var h = FindHero(heroId); return h == null ? AssignResult.Invalid : HeroSystem.Assign(h, new Job { Kind = JobKind.Gather, NodeId = nodeId }); }
         public AssignResult AssignExplore(int heroId, Vec2 p) { var h = FindHero(heroId); return h == null ? AssignResult.Invalid : HeroSystem.Assign(h, new Job { Kind = JobKind.Explore, Point = p }); }
         public void Recall(int heroId) { var h = FindHero(heroId); if (h != null) HeroSystem.Recall(h); }
+        /// <summary>Hava kararınca kendiliğinden çalışır; oyuncunun çağırması gerekmez.</summary>
         public void RecallAll() { foreach (var h in Heroes) HeroSystem.Recall(h); }
 
         /// <summary>"Dünkü işler": boştaki herkes son toplama işine döner. Yollanan sayısını verir.</summary>
@@ -154,7 +157,7 @@ namespace ZombieDefense.Sim
             if (Cycle.Phase != Phase.Dawn) return false;
             Cycle.Day++; if (!Cycle.LostLastNight) Cycle.Night++;
             SetPhase(Phase.Day); Resources.NewDay(Cycle.Day);
-            foreach (var h in Heroes) if (h.State != HeroState.Down) h.State = HeroState.Home;
+            foreach (var h in Heroes) if (h.State != HeroState.Down) { h.State = HeroState.Home; h.Pos = h.Prev = Door; }
             WelcomeWaiting();
             foreach (var s in Survivors) if (!s.Found && s.FromDay == Cycle.Day) Events.Add(EventType.SurvivorWaiting, (int)s.Hero, 0, 0, s.Pos);
             return true;
@@ -182,7 +185,7 @@ namespace ZombieDefense.Sim
             Cycle.Elapsed += dt;
             switch (Cycle.Phase)
             {
-                case Phase.Day: if (Cycle.Elapsed >= Config.Day.DaySeconds) { SetPhase(Phase.Dusk); foreach (var h in Heroes) if (h.State == HeroState.Home) h.State = HeroState.ByFire; } break;
+                case Phase.Day: if (Cycle.Elapsed >= Config.Day.DaySeconds) { SetPhase(Phase.Dusk); RecallAll(); foreach (var h in Heroes) if (h.State == HeroState.Home) h.State = HeroState.ByFire; } break;
                 case Phase.Dusk: if (Cycle.Elapsed >= Config.Day.DuskSeconds) BeginNight(); break;
                 case Phase.Night:
                     Waves.Step(dt, Zombies);
@@ -242,7 +245,7 @@ namespace ZombieDefense.Sim
                 if (Heroes.Count < Level.Limits.Heroes)
                 {
                     s.Joined = true; var h = AddHero(s.Hero, s.Pos); Events.Add(EventType.SurvivorFound, h.Id, 1, 0, s.Pos);
-                    HeroSystem.Recall(finder); h.State = HeroState.Returning; h.PathToHouse = true; // birlikte dönerler
+                    HeroSystem.Recall(finder); h.State = HeroState.Returning; // birlikte dönerler
                 }
                 else Events.Add(EventType.SurvivorFound, 0, 0, 0, s.Pos); // yer yok: işaretli kalır, sonra gelir
                 return;
@@ -316,7 +319,8 @@ namespace ZombieDefense.Sim
                         Slide(i, z.PushX[i], z.PushY[i]); continue;
                     }
                     int cx = (int)p.X, cy = (int)p.Y;
-                    if (Flow.Next(cx, cy, out int nx, out int ny))
+                    if (ClearToHouse(p, z.Id[i], out var straight)) dir = straight;
+                    else if (Flow.Next(cx, cy, out int nx, out int ny))
                     {
                         int id = Grid.At(nx, ny);
                         if (id > 0)
@@ -334,6 +338,23 @@ namespace ZombieDefense.Sim
                 z.FacingX[i] = dir.X; z.FacingY[i] = dir.Y; z.Anim[i] += cfg.Speed * dt;
                 Slide(i, dir.X * cfg.Speed * dt + z.PushX[i], dir.Y * cfg.Speed * dt + z.PushY[i]);
             }
+        }
+
+        /// <summary>
+        /// Önü açık zombi, evin kendine düşen noktasına düz yürür. Böylece sürü evin köşelerine
+        /// dizilmek yerine bütün cepheye yayılır. Arada sur varsa false döner, akış alanı kullanılır.
+        /// </summary>
+        private bool ClearToHouse(Vec2 p, int id, out Vec2 dir)
+        {
+            float half = Config.Map.HouseHalf * 0.85f, u = id * 0.618034f % 1f * 2f - 1f, v = id * 0.754878f % 1f * 2f - 1f;
+            var d = HouseCenter + new Vec2(u * half, v * half) - p; float len = d.Length; dir = d.Normalized;
+            for (float t = 0.5f; t < len; t += 0.5f)
+            {
+                int cell = Grid.At(p + dir * t);
+                if (cell == BuildGrid.HouseCell) return true;
+                if (cell != BuildGrid.Free) return false;
+            }
+            return true;
         }
 
         private void Attack(int i, ZombieConfig cfg, Vec2 at)

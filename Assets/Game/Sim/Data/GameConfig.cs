@@ -30,6 +30,8 @@ namespace ZombieDefense.Sim
     public sealed class MapConfig
     {
         public float Width, Height, HouseX, HouseY, HouseHalf, StartVisionRadius, HeroVisionRadius;
+        /// <summary>Evin tek kapısının önü (doğu duvarının ortası). Herkes buradan girer ve çıkar.</summary>
+        internal Vec2 Door => new Vec2(HouseX + HouseHalf + ResourceMap.HomeReach, HouseY);
         public int TreeCount, RichVeinEvery; public float RichVeinFactor;
     }
     public sealed class DayConfig

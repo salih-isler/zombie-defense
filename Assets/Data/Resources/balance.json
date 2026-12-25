@@ -1,6 +1,6 @@
 {
   "Map": { "Width": 160, "Height": 120, "HouseX": 50, "HouseY": 60, "HouseHalf": 4, "StartVisionRadius": 30, "HeroVisionRadius": 12, "TreeCount": 26, "RichVeinEvery": 5, "RichVeinFactor": 2.2 },
-  "Day": { "DaySeconds": 120, "DuskSeconds": 20, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
+  "Day": { "DaySeconds": 600, "DuskSeconds": 20, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
   "Wave": {
     "BaseCount": 8, "Growth": 1.22,
     "BloodMoonNights": [5, 15, 25], "BloodMoonCount": 2, "BloodMoonHp": 0.5,
@@ -29,19 +29,19 @@
   ],
   "HeroRules": { "Speed": 4, "TurnaroundSeconds": 1.5, "SkillStep": 0.15, "InjuredFactor": 0.5, "ZombieSightRange": 8, "ArmorMinFactor": 0.25, "NoFireRateFactor": 0.85, "FireWood": 6, "FoodPerHero": 2, "HungryHpFactor": 0.5 },
   "Nodes": [
-    { "Kind": "Tree", "Distance": 15, "Seconds": 2, "Load": 10, "Amount": 20, "RegrowDays": 2, "Tool": "Axe", "MinToolTier": 0 },
-    { "Kind": "Rock", "Distance": 28, "Seconds": 3.5, "Load": 10, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
-    { "Kind": "Iron", "Distance": 35, "Seconds": 4, "Load": 8, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 1 },
-    { "Kind": "Gold", "Distance": 45, "Seconds": 6, "Load": 5, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
-    { "Kind": "Bush", "Distance": 11, "Seconds": 1.5, "Load": 8, "Amount": 8, "RegrowDays": 2, "Tool": "None", "MinToolTier": 0 },
-    { "Kind": "FruitTree", "Distance": 14, "Seconds": 1.5, "Load": 12, "Amount": 12, "RegrowDays": 3, "Tool": "None", "MinToolTier": 0 }
+    { "Kind": "Tree", "Distance": 15, "Seconds": 14, "Load": 10, "Amount": 20, "RegrowDays": 2, "Tool": "Axe", "MinToolTier": 0 },
+    { "Kind": "Rock", "Distance": 28, "Seconds": 24.5, "Load": 10, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
+    { "Kind": "Iron", "Distance": 35, "Seconds": 28, "Load": 8, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 1 },
+    { "Kind": "Gold", "Distance": 45, "Seconds": 52, "Load": 5, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
+    { "Kind": "Bush", "Distance": 11, "Seconds": 10.5, "Load": 8, "Amount": 8, "RegrowDays": 2, "Tool": "None", "MinToolTier": 0 },
+    { "Kind": "FruitTree", "Distance": 14, "Seconds": 10.5, "Load": 12, "Amount": 12, "RegrowDays": 3, "Tool": "None", "MinToolTier": 0 }
   ],
   "ToolCraftSeconds": 10,
   "Tools": [
     { "Speed": 1, "Cost": { "Wood": 6, "Stone": 3 }, "PlayerLevel": 1, "NeedsResearch": false },
-    { "Speed": 1.4, "Cost": { "Wood": 10, "Stone": 8 }, "PlayerLevel": 2, "NeedsResearch": false },
-    { "Speed": 1.9, "Cost": { "Wood": 10, "Iron": 12 }, "PlayerLevel": 1, "NeedsResearch": true },
-    { "Speed": 2.5, "Cost": { "Wood": 15, "Iron": 25 }, "PlayerLevel": 1, "NeedsResearch": true }
+    { "Speed": 1.25, "Cost": { "Wood": 10, "Stone": 8 }, "PlayerLevel": 2, "NeedsResearch": false },
+    { "Speed": 1.5, "Cost": { "Wood": 10, "Iron": 12 }, "PlayerLevel": 1, "NeedsResearch": true },
+    { "Speed": 1.75, "Cost": { "Wood": 15, "Iron": 25 }, "PlayerLevel": 1, "NeedsResearch": true }
   ],
   "Walls": [
     { "Tier": "Wood", "Hp": 120, "Cost": { "Wood": 3 } },

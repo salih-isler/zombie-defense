@@ -106,6 +106,15 @@ public class FlowTests
 
     [Fact] public void EveryCellReachesHouse() { var w = T.World(); foreach (var (x, y) in new[] { (0, 0), (159, 0), (0, 119), (159, 119), (100, 60) }) Assert.Equal(BuildGrid.HouseCell, w.Grid.At(Trace(w, x, y).Last().x, Trace(w, x, y).Last().y)); }
 
+    [Fact] public void OpenFieldHordeSpreadsAlongTheHouse()
+    {
+        var w = T.World(); w.Heroes.Clear(); float half = w.Config.Map.HouseHalf;
+        for (int i = 0; i < 40; i++) w.Zombies.Add(ZombieKind.Walker, w.HouseCenter + new Vec2(30, -20 + i), 1000, 1, 0);
+        for (int i = 0; i < 6000 && w.HouseHp > 0; i++) { w.Step(); if (Enumerable.Range(0, w.Zombies.Count).Count(k => w.DistanceToHouse(w.Zombies.Pos(k)) < 1.5f) >= 20) break; }
+        var bands = Enumerable.Range(0, w.Zombies.Count).Select(k => w.Zombies.Pos(k)).Where(p => w.DistanceToHouse(p) < 1.5f).Select(p => (int)Math.Floor((p.Y - w.HouseCenter.Y + half) / (half * 2) * 4)).Where(b => b >= 0 && b < 4).Distinct().Count();
+        Assert.Equal(4, bands); // cephenin dört diliminde de zombi var, köşede yığılma yok
+    }
+
     [Fact] public void HordeUsesTheGap()
     {
         var w = T.World(); Walls(w, T.Ring().Where(p => p != (61, 63))); // doğu kenarında bir parça açık
@@ -197,10 +206,10 @@ public class GatherTests
         var old = w.Tools.Tools.First(t => t.Kind == ToolKind.Axe); Assert.Equal(CraftResult.Ok, w.Tools.Craft(ToolKind.Axe, 1, old)); Assert.Equal((93, 93), (w.Storage[ResourceKind.Wood], w.Storage[ResourceKind.Stone]));
         Assert.Equal(CraftResult.Busy, w.Tools.Craft(ToolKind.Axe, 0)); T.Run(w, 10.2f); Assert.Equal(1, w.Tools.Tools.Single(t => t.Kind == ToolKind.Axe).Tier); Assert.Equal(CraftResult.Locked, w.Tools.Craft(ToolKind.Axe, 2));
     }
-    [Fact] public void StorageLimitStopsJob() { var w = T.World(); w.Storage.Add(ResourceKind.Wood, 115); w.AssignGather(1, T.Node(w, NodeKind.Tree).Id); T.Run(w, 60); Assert.Equal(120, w.Storage[ResourceKind.Wood]); Assert.Equal(HeroState.Home, w.Heroes[0].State); }
+    [Fact] public void StorageLimitStopsJob() { var w = T.World(); w.Storage.Add(ResourceKind.Wood, 115); w.AssignGather(1, T.Node(w, NodeKind.Tree).Id); T.Run(w, 300); Assert.Equal(120, w.Storage[ResourceKind.Wood]); Assert.Equal(HeroState.Home, w.Heroes[0].State); }
     [Fact] public void EmptyTreeMovesOnAndRegrows()
     {
-        var w = T.World(); w.Storage.Capacity = 9999; var t = T.Node(w, NodeKind.Tree); t.Amount = 3; w.AssignGather(1, t.Id); T.Run(w, 110); Assert.True(t.Empty); Assert.True(w.Storage[ResourceKind.Wood] >= 20);
+        var w = T.World(); w.Storage.Capacity = 9999; var t = T.Node(w, NodeKind.Tree); t.Amount = 3; w.AssignGather(1, t.Id); T.Run(w, 590); Assert.True(t.Empty); Assert.True(w.Storage[ResourceKind.Wood] >= 20);
         w.Resources.NewDay(2); Assert.True(t.Empty); w.Resources.NewDay(3); Assert.Equal(20, t.Amount);
     }
     [Fact] public void RichVein() { var w = T.World(); Assert.Equal(1f, w.GoldVeinFactor()); w.Cycle.Night = 6; Assert.Equal(2.2f, w.GoldVeinFactor(), 3); w.Cycle.Night = 11; Assert.Equal(4.84f, w.GoldVeinFactor(), 2); }
@@ -218,7 +227,7 @@ public class DayNightTests
 {
     [Fact] public void PhaseLengths()
     {
-        var w = T.World(); T.Run(w, 119.9f); Assert.Equal(Phase.Day, w.Cycle.Phase); T.Run(w, 0.3f); Assert.Equal(Phase.Dusk, w.Cycle.Phase); T.Run(w, 20.1f); Assert.Equal(Phase.Night, w.Cycle.Phase);
+        var w = T.World(); T.Run(w, 599.9f); Assert.Equal(Phase.Day, w.Cycle.Phase); T.Run(w, 0.3f); Assert.Equal(Phase.Dusk, w.Cycle.Phase); T.Run(w, 20.1f); Assert.Equal(Phase.Night, w.Cycle.Phase);
         T.To(w, Phase.Dawn); Assert.False(w.Cycle.LostLastNight); Assert.Equal(8, w.Wallet.Gold); Assert.Equal(8, w.Level.Xp); Assert.Equal(2, w.Level.Level); w.StartDay(); Assert.Equal((2, 2), (w.Cycle.Day, w.Cycle.Night));
     }
     [Fact] public void LostNightKeepsHalfGoldAndXpAndRepeats()
@@ -229,7 +238,7 @@ public class DayNightTests
     }
     [Fact] public void CaughtOutsideIsInjuredAndNeverLocked()
     {
-        var w = T.World(); w.AssignGather(1, T.Node(w, NodeKind.Gold).Id); T.Run(w, 60); T.To(w, Phase.Night); var h = w.Heroes[0]; Assert.True(h.Outside);
+        var w = T.World(); w.AssignGather(1, T.Node(w, NodeKind.Gold).Id); var h = w.Heroes[0]; T.Run(w, 120, () => h.State == HeroState.Gathering && h.Cargo > 0); w.SkipToDusk(); T.Run(w, 1); Assert.Equal(HeroState.Returning, h.State); w.Cycle.Elapsed = w.Config.Day.DuskSeconds; T.To(w, Phase.Night); Assert.True(h.Outside); h.Injured = true; // yolda geceye kaldı, yarı hızda kaçamaz
         for (int i = 0; i < 30; i++) w.Zombies.Add(ZombieKind.Runner, h.Pos + new Vec2(3, i * 0.1f), 1e6f, 1, 0);
         T.Run(w, 60, () => h.State == HeroState.Down); Assert.Equal(HeroState.Down, h.State); Assert.Equal(0, h.Cargo); Assert.All(w.Tools.Tools, t => Assert.Equal(0, t.Holder));
         w.HouseHp = 0; T.To(w, Phase.Dawn); w.StartDay(); Assert.True(h.Injured); Assert.Equal(AssignResult.Ok, w.AssignGather(1, T.Node(w, NodeKind.Tree).Id)); // tek kahraman yarı hızda
@@ -254,6 +263,20 @@ public class DayNightTests
         T.Run(w, 120, () => w.HouseHp < 500); Assert.True(w.HouseHp < 500); Assert.True(w.Grid.Structures.Count < 48);
         for (int i = 0; i < w.Zombies.Count; i++) Assert.Equal(BuildGrid.Free, w.Grid.At(w.Zombies.Pos(i)));
     }
+    [Fact] public void HousesOnlyDoorIsUsedAndKeptClear()
+    {
+        var w = T.World(); var h = w.Heroes[0]; var west = w.Resources.Nodes.Where(n => n.Kind == NodeKind.Bush || n.Kind == NodeKind.FruitTree).OrderBy(n => n.Pos.X).First();
+        Assert.Equal(AssignResult.Ok, w.AssignGather(1, west.Id)); T.Run(w, 60, () => { Assert.NotEqual(BuildGrid.HouseCell, w.Grid.At(h.Pos)); return h.State == HeroState.Gathering; }); Assert.Equal(HeroState.Gathering, h.State);
+        w.Recall(1); T.Run(w, 60, () => { Assert.NotEqual(BuildGrid.HouseCell, w.Grid.At(h.Pos)); return h.State == HeroState.Unloading; }); Assert.Equal(HeroState.Unloading, h.State); Assert.True(Vec2.Distance(h.Pos, w.Door) < 0.1f);
+        Assert.Equal(BuildResult.Blocked, PlacementRules.CheckSpot(w.Grid, w.Config, StructureKind.Wall, 54, 59, 30));
+    }
+
+    [Fact] public void HeroesComeHomeByThemselvesAtDusk()
+    {
+        var w = T.World(); Assert.Equal(AssignResult.Ok, w.AssignGather(1, T.Node(w, NodeKind.Gold).Id)); T.Run(w, 20); Assert.True(w.Heroes[0].Outside);
+        w.SkipToDusk(); T.To(w, Phase.Night); Assert.Equal(HeroState.OnRoof, w.Heroes[0].State);
+    }
+
     [Fact] public void RoofSwap() { var w = T.World(); w.AddHero(HeroKind.Sling, new Vec2(55, 60)); w.SkipToDusk(); T.To(w, Phase.Night); Assert.NotEqual(w.Heroes[0].RoofSlot, w.Heroes[1].RoofSlot); int a = w.Heroes[0].RoofSlot, b = w.Heroes[1].RoofSlot; w.HeroSystem.SetRoofSlot(w.Heroes[0], b); Assert.Equal((b, a), (w.Heroes[0].RoofSlot, w.Heroes[1].RoofSlot)); }
 }
 
@@ -328,7 +351,7 @@ static class Yield
     {
         var c = T.Config(); c.Day.DaySeconds = 100000; var w = new World(c, 1); w.Storage.Capacity = 1000000;
         var n = T.Node(w, kind); n.Infinite = true; w.Tools.Tools.Add(new Tool { Kind = c.Node(kind).Tool, Tier = tier });
-        Assert.Equal(AssignResult.Ok, w.AssignGather(1, n.Id)); T.Run(w, 1200);
+        Assert.Equal(AssignResult.Ok, w.AssignGather(1, n.Id)); T.Run(w, 10 * T.Config().Day.DaySeconds);
         float got = (kind == NodeKind.Gold ? w.Wallet.Gold : w.Storage[ResourceMap.ToResource(kind)!.Value]) / 10f;
         Assert.InRange(got, expected * 0.88f, expected * 1.12f);
     }

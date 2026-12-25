@@ -20,63 +20,62 @@ namespace ZombieDefense.Sim
             _stamp = new int[n]; _from = new int[n]; _cost = new int[n]; _heap = new int[n * 8 + 8]; _key = new int[n * 8 + 8];
         }
 
-        public bool Walkable(int x, int y, bool houseOk)
+        public bool Walkable(int x, int y)
         {
             if (!_g.Inside(x, y)) return false;
             int v = _g.Cells[y * _g.Width + x];
             if (v == BuildGrid.Free) return true;
-            if (v == BuildGrid.HouseCell) return houseOk;
             var s = _g.Find(v); return s != null && s.Gate;
         }
 
-        public bool LineClear(Vec2 a, Vec2 b, bool houseOk)
+        public bool LineClear(Vec2 a, Vec2 b)
         {
             float d = Vec2.Distance(a, b); int steps = Math.Max(1, (int)Math.Ceiling(d / 0.25f));
             for (int i = 1; i <= steps; i++)
             {
                 var p = a + (b - a) * (i / (float)steps);
-                if (!Walkable((int)Math.Floor(p.X), (int)Math.Floor(p.Y), houseOk)) return false;
+                if (!Walkable((int)Math.Floor(p.X), (int)Math.Floor(p.Y))) return false;
             }
             return true;
         }
 
-        /// <summary>toHouse ise hedef evin kendisidir (kahraman kenarda durur).</summary>
-        public bool Find(Vec2 from, Vec2 to, bool toHouse, List<Vec2> path)
+        /// <summary>Evin içinden geçilmez; eve dönüşün hedefi kapının önüdür (World.Door).</summary>
+        public bool Find(Vec2 from, Vec2 to, List<Vec2> path)
         {
             path.Clear();
-            if (LineClear(from, to, toHouse)) { path.Add(to); return true; }
+            if (LineClear(from, to)) { path.Add(to); return true; }
             int w = _g.Width, h = _g.Height;
             int sx = Clamp((int)Math.Floor(from.X), w), sy = Clamp((int)Math.Floor(from.Y), h), gx = Clamp((int)Math.Floor(to.X), w), gy = Clamp((int)Math.Floor(to.Y), h);
-            if (!Walkable(gx, gy, toHouse)) return false;
-            int goal = Search(sx, sy, gx, gy, toHouse);
+            if (!Walkable(gx, gy)) return false;
+            int goal = Search(sx, sy, gx, gy);
             if (goal < 0) return false;
             for (int c = goal; c != sy * w + sx; c = _from[c]) path.Add(new Vec2(c % w + 0.5f, c / w + 0.5f));
             path.Reverse();
             if (path.Count > 0) path[path.Count - 1] = to; else path.Add(to);
-            Smooth(from, path, toHouse);
+            Smooth(from, path);
             return true;
         }
 
-        /// <summary>Evin kenarından haritanın köşesine kahraman yolu var mı?</summary>
+        /// <summary>Evin kapısından haritanın köşesine kahraman yolu var mı?</summary>
         public bool CanReachOutside()
         {
             var tmp = new List<Vec2>();
-            return Find(new Vec2(1.5f, 1.5f), new Vec2(_m.HouseX, _m.HouseY), true, tmp);
+            return Find(new Vec2(1.5f, 1.5f), _m.Door, tmp);
         }
 
-        private void Smooth(Vec2 from, List<Vec2> path, bool houseOk)
+        private void Smooth(Vec2 from, List<Vec2> path)
         {
             var at = from; int i = 0, write = 0;
             while (i < path.Count)
             {
                 int far = i;
-                for (int j = path.Count - 1; j > i; j--) if (LineClear(at, path[j], houseOk)) { far = j; break; }
+                for (int j = path.Count - 1; j > i; j--) if (LineClear(at, path[j])) { far = j; break; }
                 at = path[far]; path[write++] = at; i = far + 1;
             }
             path.RemoveRange(write, path.Count - write);
         }
 
-        private int Search(int sx, int sy, int gx, int gy, bool houseOk)
+        private int Search(int sx, int sy, int gx, int gy)
         {
             int w = _g.Width; _run++; _size = 0;
             int start = sy * w + sx, goal = gy * w + gx;
@@ -90,8 +89,8 @@ namespace ZombieDefense.Sim
                 for (int k = 0; k < 8; k++)
                 {
                     int nx = cx + Dx[k], ny = cy + Dy[k];
-                    if (!Walkable(nx, ny, houseOk)) continue;
-                    if (k >= 4 && (!Walkable(cx + Dx[k], cy, houseOk) || !Walkable(cx, cy + Dy[k], houseOk))) continue; // köşeden sızma yok
+                    if (!Walkable(nx, ny)) continue;
+                    if (k >= 4 && (!Walkable(cx + Dx[k], cy) || !Walkable(cx, cy + Dy[k]))) continue; // köşeden sızma yok
                     int n = ny * w + nx, cost = _cost[c] + (k < 4 ? 10 : 14);
                     if (_stamp[n] == _run && _cost[n] <= cost) continue;
                     _stamp[n] = _run; _cost[n] = cost; _from[n] = c; Push(n, cost + H(nx, ny, gx, gy));

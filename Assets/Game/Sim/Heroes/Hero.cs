@@ -26,7 +26,7 @@ namespace ZombieDefense.Sim
         public int PriorityTarget;
         internal readonly List<Vec2> Path = new List<Vec2>(64);
         internal Vec2 LastReveal;
-        internal int PathIndex, PathVersion = -1; internal bool PathToHouse;
+        internal int PathIndex, PathVersion = -1;
 
         /// <summary>Evin korumasında değil: zombiler saldırabilir, kendisi savunur.</summary>
         public bool Outside => State == HeroState.GoToNode || State == HeroState.Gathering || State == HeroState.Returning || State == HeroState.Exploring;

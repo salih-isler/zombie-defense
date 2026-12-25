@@ -9,7 +9,7 @@ namespace ZombieDefense.UI
     /// <summary>Hud'un istekleri; hepsini GameRunner karşılar. Arayüz kuralları doğrudan değiştirmez.</summary>
     public interface IGameActions
     {
-        void RecallAll(); void RepeatJobs(); void SkipDay(); void NextDay(); void SelectHero(int id); void ToggleBuild();
+        void RepeatJobs(); void SkipDay(); void NextDay(); void SelectHero(int id); void ToggleBuild(); void NextSpeed();
         void UpgradeWeapon(int hero, bool damage); void UpgradeHouse(); void RepairHouse(); void Craft(ToolKind kind, int tier, Tool upgrade);
         void PickBuild(WallTier tier); void ConfirmBuild(); void CancelBuild(); void UndoBuild(); void RepairAll(); void UpgradeAll();
         void StructureAction(int id, StructureCommand c); void ToggleStress(); void NewGame();
@@ -20,7 +20,7 @@ namespace ZombieDefense.UI
     public sealed class Hud : MonoBehaviour
     {
         private static readonly Color Panel = new Color(0.09f, 0.11f, 0.13f, 0.88f), Accent = new Color(0.95f, 0.72f, 0.2f), Danger = new Color(0.85f, 0.28f, 0.2f), Quiet = new Color(0.24f, 0.28f, 0.32f, 0.95f), Good = new Color(0.3f, 0.62f, 0.34f);
-        private World _w; private IGameActions _do; private VisualElement _root, _safe, _heroes, _houseFill, _xpFill, _side, _buildBar, _window, _toasts; private Label _gold, _wood, _stone, _iron, _food, _phase, _level, _houseText, _fps, _buildText; private Button _home, _repeat, _skip, _build, _confirm;
+        private World _w; private IGameActions _do; private VisualElement _root, _safe, _heroes, _houseFill, _xpFill, _side, _buildBar, _window, _toasts; private Label _gold, _wood, _stone, _iron, _food, _phase, _level, _houseText, _fps, _buildText; private Button _speed, _repeat, _skip, _build, _confirm;
         private readonly Dictionary<Direction, Label> _arrows = new Dictionary<Direction, Label>(); private readonly List<(int id, VisualElement card, VisualElement hp, Label state)> _cards = new List<(int, VisualElement, VisualElement, Label)>();
         private Rect _lastSafe; private float _goldPulse; private Action _refreshWindow;
         public int Selected; public string PerfText = ""; public bool WindowOpen => _window.style.display == DisplayStyle.Flex;
@@ -52,11 +52,11 @@ namespace ZombieDefense.UI
             var top = Box(_safe); top.pickingMode = PickingMode.Ignore; top.style.flexDirection = FlexDirection.Row; top.style.justifyContent = Justify.SpaceBetween; top.style.alignItems = Align.FlexStart;
             var left = Card(top, Panel); _level = Text(left, "", 20, true); _xpFill = Bar(left, 150, 8, new Color(0.4f, 0.7f, 1f)); _fps = Text(left, "", 13);
             var mid = Card(top, Panel); mid.style.alignItems = Align.Center; _phase = Text(mid, "", 22, true); _houseFill = Bar(mid, 280, 14, Good); _houseText = Text(mid, "", 14);
-            var res = Card(top, Panel); res.style.flexDirection = FlexDirection.Row; _gold = Text(res, "", 22, true); _gold.style.color = Accent; _wood = Text(res, "", 18); _stone = Text(res, "", 18); _iron = Text(res, "", 18); _food = Text(res, "", 18);
+            var res = Card(top, Panel); res.style.minWidth = 210; _gold = Resource(res, "Altın", new Color(1f, 0.8f, 0.2f)); _gold.style.color = Accent; _wood = Resource(res, "Odun", new Color(0.62f, 0.42f, 0.25f)); _stone = Resource(res, "Taş", new Color(0.66f, 0.66f, 0.68f)); _iron = Resource(res, "Demir", new Color(0.5f, 0.62f, 0.78f)); _food = Resource(res, "Yiyecek", new Color(0.85f, 0.3f, 0.25f));
             _toasts = Box(_safe); _toasts.pickingMode = PickingMode.Ignore; _toasts.style.position = Position.Absolute; _toasts.style.top = 100; _toasts.style.left = 0; _toasts.style.right = 0; _toasts.style.alignItems = Align.Center;
             _heroes = Box(_safe); _heroes.pickingMode = PickingMode.Ignore; _heroes.style.position = Position.Absolute; _heroes.style.left = 0; _heroes.style.bottom = 0; _heroes.style.flexDirection = FlexDirection.Row;
             _side = Box(_safe); _side.pickingMode = PickingMode.Ignore; _side.style.position = Position.Absolute; _side.style.right = 0; _side.style.bottom = 0; _side.style.alignItems = Align.FlexEnd;
-            _skip = Btn(_side, "Günü bitir", Quiet, () => _do.SkipDay()); _repeat = Btn(_side, "Dünkü işler", Quiet, () => _do.RepeatJobs()); _build = Btn(_side, "İnşa", Quiet, () => _do.ToggleBuild()); _home = Btn(_side, "HERKES EVE", Accent, () => _do.RecallAll()); _home.style.minHeight = 68;
+            _speed = Btn(_side, "", Accent, () => _do.NextSpeed()); SetSpeed(1); _skip = Btn(_side, "Günü bitir", Quiet, () => _do.SkipDay()); _repeat = Btn(_side, "Dünkü işler", Quiet, () => _do.RepeatJobs()); _build = Btn(_side, "İnşa", Quiet, () => _do.ToggleBuild());
             _buildBar = Card(_safe, Panel); _buildBar.style.position = Position.Absolute; _buildBar.style.bottom = 0; _buildBar.style.left = Length.Percent(12); _buildBar.style.right = Length.Percent(12); _buildText = Text(_buildBar, "", 18); var row = Row(_buildBar);
             Btn(row, "Ahşap", new Color(0.5f, 0.34f, 0.2f), () => _do.PickBuild(WallTier.Wood)); Btn(row, "Taş", new Color(0.45f, 0.45f, 0.48f), () => _do.PickBuild(WallTier.Stone)); Btn(row, "Demir", new Color(0.3f, 0.36f, 0.45f), () => _do.PickBuild(WallTier.Iron)); _confirm = Btn(row, "Onayla", Good, () => _do.ConfirmBuild()); Btn(row, "Vazgeç", Quiet, () => _do.CancelBuild()); Btn(row, "Geri al", Quiet, () => _do.UndoBuild()); Btn(row, "Hepsini onar", Quiet, () => _do.RepairAll()); Btn(row, "Hepsini yükselt", Quiet, () => _do.UpgradeAll()); Btn(row, "Bitti", Accent, () => _do.ToggleBuild()); Show(_buildBar, false);
             foreach (Direction d in Enum.GetValues(typeof(Direction)))
@@ -65,6 +65,12 @@ namespace ZombieDefense.UI
                 if (d == Direction.East) { l.style.right = 6; l.style.top = Length.Percent(42); } else if (d == Direction.West) { l.style.left = 6; l.style.top = Length.Percent(42); } else if (d == Direction.North) { l.style.top = 92; l.style.left = Length.Percent(47); } else { l.style.bottom = 100; l.style.left = Length.Percent(47); }
             }
             _window = Card(_safe, new Color(0.09f, 0.11f, 0.13f, 0.97f), 20); _window.style.position = Position.Absolute; _window.style.left = Length.Percent(22); _window.style.right = Length.Percent(22); _window.style.top = Length.Percent(14); _window.style.maxHeight = Length.Percent(80); Show(_window, false);
+        }
+        /// <summary>Kaynak satırı: renk karesi, ad ve sağa yaslı miktar. Renkler evdeki yığınlarla aynıdır.</summary>
+        private static Label Resource(VisualElement p, string name, Color c)
+        {
+            var r = Row(p); r.style.flexWrap = Wrap.NoWrap; r.pickingMode = PickingMode.Ignore; var icon = Box(r); icon.pickingMode = PickingMode.Ignore; icon.style.width = icon.style.height = 18; icon.style.marginRight = 8; icon.style.backgroundColor = c; Round(icon, 4);
+            Text(r, name, 20).style.flexGrow = 1; return Text(r, "", 22, true);
         }
         private static VisualElement Row(VisualElement p) { var r = Box(p); r.style.flexDirection = FlexDirection.Row; r.style.flexWrap = Wrap.Wrap; r.style.alignItems = Align.Center; return r; }
 
@@ -124,35 +130,36 @@ namespace ZombieDefense.UI
 
         // ---- Her kare ----
 
+        public void SetSpeed(int speed) => _speed.text = $"Hız {speed}x";
         public void PulseGold() => _goldPulse = 1f;
         public Vector2 GoldScreen() { var r = _gold.worldBound; var root = _root.worldBound; return root.width <= 0 || float.IsNaN(r.center.x) ? new Vector2(Screen.width * 0.8f, Screen.height * 0.95f) : new Vector2(r.center.x / root.width * Screen.width, (1f - r.center.y / root.height) * Screen.height); }
         public void SetBuild(bool on, string text, bool canConfirm) { Show(_buildBar, on); _buildText.text = text; _confirm.SetEnabled(canConfirm); }
 
         public void Tick(Camera cam)
         {
-            if (Screen.safeArea != _lastSafe) { _lastSafe = Screen.safeArea; float s = 1080f / Mathf.Max(1, Screen.height); _safe.style.paddingLeft = 0; _safe.style.left = _lastSafe.xMin * s + 12; _safe.style.right = (Screen.width - _lastSafe.xMax) * s + 12; _safe.style.top = (Screen.height - _lastSafe.yMax) * s + 8; _safe.style.bottom = _lastSafe.yMin * s + 10; }
+            if (Screen.safeArea != _lastSafe) { _lastSafe = Screen.safeArea; float s = _root.worldBound.height / Mathf.Max(1, Screen.height); if (float.IsNaN(s) || s <= 0) { s = 0; _lastSafe = default; } _safe.style.paddingLeft = 0; _safe.style.left = _lastSafe.xMin * s + 12; _safe.style.right = (Screen.width - _lastSafe.xMax) * s + 12; _safe.style.top = (Screen.height - _lastSafe.yMax) * s + 8; _safe.style.bottom = _lastSafe.yMin * s + 10; }
             var c = _w.Cycle; bool building = _w.Builder.IsOpen;
             // Metinler yalnız değişince yazılır; her karede çöp üretilmez.
             int left = Mathf.CeilToInt((c.Phase == Phase.Day ? _w.Config.Day.DaySeconds : _w.Config.Day.DuskSeconds) - c.Elapsed); int enemies = c.Phase == Phase.Night ? _w.Waves.Remaining + _w.Zombies.Count : 0;
             int hash = HashCode.Combine(HashCode.Combine(c.Phase, left, enemies, c.Night), HashCode.Combine(_w.Wallet.Gold, _w.Storage[ResourceKind.Wood], _w.Storage[ResourceKind.Stone], _w.Storage[ResourceKind.Iron], _w.Storage[ResourceKind.Food]), _w.Level.Xp, (int)_w.HouseHp, _w.HouseLevel, PerfText); if (hash != _hash) { _hash = hash; Texts(c, left, enemies); }
             _goldPulse = Mathf.MoveTowards(_goldPulse, 0, Time.unscaledDeltaTime * 5f); float g = 1f + _goldPulse * 0.18f; _gold.style.scale = new Scale(new Vector3(g, g, 1));
-            Show(_side, !building); Show(_heroes, !building); Show(_skip, c.Phase == Phase.Day); Show(_repeat, c.Phase == Phase.Day); Show(_build, c.Phase == Phase.Day); Show(_home, c.Phase != Phase.Dawn);
-            float glow = c.Phase == Phase.Dusk ? 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f) : 0; _home.style.backgroundColor = Color.Lerp(Accent, Danger, glow); Cards(); Arrows(cam);
+            Show(_side, !building); Show(_heroes, !building); Show(_skip, c.Phase == Phase.Day); Show(_repeat, c.Phase == Phase.Day); Show(_build, c.Phase == Phase.Day);
+            Cards(); Arrows(cam);
         }
         private int _hash;
 
         private void Texts(DayCycle c, int left, int enemies)
         {
             _phase.text = c.Phase == Phase.Day ? $"{c.Night}. gün   {left / 60}:{left % 60:00}" : c.Phase == Phase.Dusk ? $"Hava kararıyor   {left}" : c.Phase == Phase.Night ? $"{(_w.Waves.IsBloodMoon(c.Night) ? "KAN AYI" : c.Night + ". gece")}   {enemies} zombi" : "Şafak";
-            _gold.text = _w.Wallet.Gold + " altın"; _wood.text = "Odun " + _w.Storage[ResourceKind.Wood]; _stone.text = "Taş " + _w.Storage[ResourceKind.Stone]; _iron.text = "Demir " + _w.Storage[ResourceKind.Iron]; _food.text = "Yiyecek " + _w.Storage[ResourceKind.Food];
+            string max = " / " + _w.Storage.Capacity; _gold.text = _w.Wallet.Gold.ToString(); _wood.text = _w.Storage[ResourceKind.Wood] + max; _stone.text = _w.Storage[ResourceKind.Stone] + max; _iron.text = _w.Storage[ResourceKind.Iron] + max; _food.text = _w.Storage[ResourceKind.Food] + max;
             int next = _w.Level.NextXp, prev = _w.Level.Limits.Xp; _level.text = "★ Seviye " + _w.Level.Level; _xpFill.style.width = Length.Percent(next == 0 ? 100 : 100f * (_w.Level.Xp - prev) / (next - prev));
             float hp = Mathf.Clamp01(_w.HouseHp / _w.HouseMaxHp); _houseFill.style.width = Length.Percent(hp * 100); _houseFill.style.backgroundColor = hp > 0.5f ? Good : hp > 0.25f ? Accent : Danger; _houseText.text = $"Ev {Mathf.Max(0, _w.HouseHp):0} / {_w.HouseMaxHp:0}"; _fps.text = PerfText;
         }
 
-        private static string StateText(Hero h)
+        private string StateText(Hero h)
         {
             if (h.State == HeroState.Down) return "Yerde"; if (h.Injured && h.State == HeroState.Home) return "Yaralı";
-            switch (h.State) { case HeroState.Home: return "Boşta"; case HeroState.OnRoof: return "Çatıda"; case HeroState.ByFire: return "Ateş başında"; case HeroState.Exploring: return "Keşifte"; case HeroState.Returning: case HeroState.Unloading: return "Dönüyor"; case HeroState.Gathering: return "Topluyor"; default: return "Yolda"; }
+            switch (h.State) { case HeroState.Home: return "Evde"; case HeroState.OnRoof: return "Nöbette"; case HeroState.ByFire: return "Ateş başında"; case HeroState.Exploring: return "Keşifte"; case HeroState.Returning: case HeroState.Unloading: return "Dönüyor"; case HeroState.Gathering: return h.Cargo > 0 ? $"Topluyor {h.Cargo}/{_w.Config.Node(h.Job.Node).Load}" : "Topluyor"; default: return "Yolda"; }
         }
         private void Cards()
         {

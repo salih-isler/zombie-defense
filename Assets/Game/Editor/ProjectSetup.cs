@@ -55,7 +55,7 @@ namespace ZombieDefense.Editor
         private static PanelSettings Panel()
         {
             var p = LoadOrCreate(Dir + "/Panel.asset", () => ScriptableObject.CreateInstance<PanelSettings>()); p.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/Game/UI/Runtime.tss"); if (p.themeStyleSheet == null) throw new BuildFailedException("Runtime.tss yüklenemedi");
-            p.scaleMode = PanelScaleMode.ScaleWithScreenSize; p.referenceResolution = new Vector2Int(1920, 1080); p.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight; p.match = 1f; EditorUtility.SetDirty(p); return p;
+            p.scaleMode = PanelScaleMode.ScaleWithScreenSize; p.referenceResolution = new Vector2Int(1920, 800); p.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight; p.match = 1f; EditorUtility.SetDirty(p); return p;
         }
 
         private static void Scene(GameAssets assets, PanelSettings panel)

@@ -14,7 +14,7 @@ static class T
         int n = (int)Math.Round(seconds / ZombieDefense.Sim.World.Tick);
         for (int i = 0; i < n; i++) { w.Step(); if (until != null && until()) return; }
     }
-    public static void To(World w, Phase p, float max = 600)
+    public static void To(World w, Phase p, float max = 1500)
     {
         Run(w, max, () => w.Cycle.Phase == p);
         if (w.Cycle.Phase != p) throw new Exception($"{p} evresine gelinmedi, {w.Cycle.Phase} evresinde");

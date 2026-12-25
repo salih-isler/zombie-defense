@@ -35,7 +35,7 @@ namespace ZombieDefense.Sim
                 // Başka kaynağa geçiyorsa elindekini önce eve bırakır.
                 bool carryHome = h.Cargo > 0 && h.CargoKind != node.Kind && ResourceMap.ToResource(h.CargoKind) != ResourceMap.ToResource(node.Kind);
                 if (carryHome) { h.Job = h.LastJob = job; return StartReturn(h) ? AssignResult.Ok : AssignResult.NoPath; }
-                if (!SetPath(h, node.Pos, false)) return Fail(h);
+                if (!SetPath(h, node.Pos)) return Fail(h);
                 h.State = HeroState.GoToNode;
             }
             else if (job.Kind == JobKind.Explore)
@@ -43,7 +43,7 @@ namespace ZombieDefense.Sim
                 var p = job.Point;
                 if (p.X < 0 || p.Y < 0 || p.X > _c.Map.Width || p.Y > _c.Map.Height) return AssignResult.Invalid;
                 ReturnTool(h);
-                if (!SetPath(h, p, false)) return Fail(h);
+                if (!SetPath(h, p)) return Fail(h);
                 h.State = HeroState.Exploring;
             }
             else return AssignResult.Invalid;
@@ -78,16 +78,16 @@ namespace ZombieDefense.Sim
 
         // ---- Hareket ----
 
-        private bool SetPath(Hero h, Vec2 to, bool toHouse)
+        private bool SetPath(Hero h, Vec2 to)
         {
-            if (!_w.Paths.Find(h.Pos, to, toHouse, h.Path)) return false;
-            h.PathIndex = 0; h.PathVersion = _w.Grid.Version; h.PathToHouse = toHouse; return true;
+            if (!_w.Paths.Find(h.Pos, to, h.Path)) return false;
+            h.PathIndex = 0; h.PathVersion = _w.Grid.Version; return true;
         }
 
         private bool StartReturn(Hero h)
         {
             h.State = HeroState.Returning; h.RetryPath = 0;
-            bool ok = SetPath(h, _w.HouseCenter, true);
+            bool ok = SetPath(h, _w.Door);
             if (!ok) { h.Path.Clear(); h.PathIndex = 0; h.RetryPath = 1f; _w.Events.Add(EventType.NoPath, h.Id); }
             return ok;
         }
@@ -95,11 +95,11 @@ namespace ZombieDefense.Sim
         /// <summary>true: hedefe (reach kadar yakına) ulaştı.</summary>
         private bool Walk(Hero h, Vec2 target, float reach, float dt)
         {
-            if (h.PathToHouse ? _w.DistanceToHouse(h.Pos) <= ResourceMap.HomeReach + 0.01f : Vec2.Distance(h.Pos, target) <= reach) return true;
+            if (Vec2.Distance(h.Pos, target) <= reach) return true;
             if (h.PathVersion != _w.Grid.Version || h.PathIndex >= h.Path.Count)
             {
                 h.RetryPath -= dt; if (h.RetryPath > 0) return false;
-                if (!SetPath(h, target, h.PathToHouse)) { h.RetryPath = 1f; return false; }
+                if (!SetPath(h, target)) { h.RetryPath = 1f; return false; }
                 h.RetryPath = 0;
             }
             float step = _c.HeroRules.Speed * WorkFactor(h) * dt;
@@ -109,7 +109,7 @@ namespace ZombieDefense.Sim
                 if (len <= step) { h.Pos = h.Path[h.PathIndex++]; step -= len; }
                 else { h.Facing = d * (1f / len); h.Pos += h.Facing * step; step = 0; }
             }
-            return h.PathToHouse ? _w.DistanceToHouse(h.Pos) <= ResourceMap.HomeReach + 0.01f : Vec2.Distance(h.Pos, target) <= reach;
+            return Vec2.Distance(h.Pos, target) <= reach;
         }
 
         // ---- Adım ----
@@ -132,7 +132,7 @@ namespace ZombieDefense.Sim
                         break;
                     case HeroState.Returning:
                         _w.CheckSurvivors(h);
-                        if (Walk(h, _w.HouseCenter, 0, dt)) { h.State = HeroState.Unloading; h.Timer = _c.HeroRules.TurnaroundSeconds; }
+                        if (Walk(h, _w.Door, 0.05f, dt)) { h.State = HeroState.Unloading; h.Timer = _c.HeroRules.TurnaroundSeconds; }
                         break;
                     case HeroState.Unloading:
                         h.Timer -= dt; if (h.Timer <= 0) FinishUnload(h);
@@ -168,7 +168,7 @@ namespace ZombieDefense.Sim
         private void NextNodeOrHome(Hero h)
         {
             var n = _w.Resources.NearestAvailable(h.Job.Node, h.Pos);
-            if (n != null && SetPath(h, n.Pos, false)) { h.Job.NodeId = n.Id; h.State = HeroState.GoToNode; return; }
+            if (n != null && SetPath(h, n.Pos)) { h.Job.NodeId = n.Id; h.State = HeroState.GoToNode; return; }
             h.Job = default; StartReturn(h);
         }
 
@@ -195,7 +195,7 @@ namespace ZombieDefense.Sim
 
         public void GoHome(Hero h)
         {
-            h.State = HeroState.Home; h.Job = default; h.Path.Clear(); ReturnTool(h);
+            h.State = HeroState.Home; h.Job = default; h.Path.Clear(); ReturnTool(h); h.Pos = h.Prev = _w.Door;
             if (_w.Cycle.Phase == Phase.Dusk) h.State = HeroState.ByFire;
             else if (_w.Cycle.Phase == Phase.Night) TakeRoof(h);
         }
