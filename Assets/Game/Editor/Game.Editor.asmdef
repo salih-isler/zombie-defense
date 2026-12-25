@@ -1,0 +1,8 @@
+{
+  "name": "Game.Editor",
+  "rootNamespace": "ZombieDefense.Editor",
+  "references": ["Game.Sim", "Game.View", "Game.UI", "Game.App", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.Editor", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Game.View",
+  "rootNamespace": "ZombieDefense.View",
+  "references": ["Game.Sim"],
+  "includePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

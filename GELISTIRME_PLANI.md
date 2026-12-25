@@ -2,6 +2,7 @@
 
 25 Aralık 2026. `OYUN_PLANI.md` (sürüm 0.7) **ne** yapılacağını söyler; bu dosya **nasıl ve hangi sırayla** kodlanacağını söyler. `§` işareti OYUN_PLANI bölümünü gösterir.
 
+- [0. Şu anki durum](#0-şu-anki-durum)
 - [1. Önce düzeltilmesi gerekenler](#1-önce-düzeltilmesi-gerekenler)
 - [2. Planda eksik olan sayılar](#2-planda-eksik-olan-sayılar)
 - [3. Teknik temel](#3-teknik-temel)
@@ -9,6 +10,32 @@
 - [5. Bölüm → kod → aşama haritası](#5-bölüm--kod--aşama-haritası)
 - [6. Kurulum durumu](#6-kurulum-durumu)
 - [7. Çalışma biçimi](#7-çalışma-biçimi)
+
+---
+
+## 0. Şu anki durum
+
+25 Aralık 2026. Bölüm 1'deki D1-D8 düzeltmeleri **onaylandı**.
+
+| Aşama | Kurallar (testli) | Unity tarafı |
+|---|---|---|
+| 0 İskelet | ✅ | Yazıldı, derleniyor; **editörde ve telefonda hiç çalıştırılmadı** |
+| 1 Sürü | ✅ | Yazıldı; model ve VAT yerine geçici, kodla sallanan kutu zombi var. 15 dk ölçüm modu hazır |
+| 2 Kahraman ve ateş | ✅ | Yazıldı; kodla canlanan geçici model. Ses yok |
+| 3 Kaynak | ✅ | Yazıldı; geçici görünüş |
+| 4 Gece-gündüz | ✅ | Yazıldı; sürükleyerek çatı yeri değiştirme arayüzü eksik |
+| 5 ve sonrası | Başlanmadı (Aşama 4 karar noktası bekleniyor) | |
+
+Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek kütüphanelerine karşı **derlenerek** denetlendi. Gölgelendiriciler, sahne kurulumu ve APK henüz sınanmadı.
+
+**Lisans açılınca ilk iş:** `ProjectSetup.Run` ile sahneyi kurmak, `ApkBuilder.Build` ile APK üretmek.
+
+**Denge robotunun bulduğu** (`Tests/Balance`; 12 gece, 12 oyun, kule yok)
+
+- İlk ayarla ilk 10 gece sursuz bile hasarsız geçiliyordu. Zombilerin sahneye giriş süresi kısaltıldı (8 sn + gece başına 0,4 sn). Ev artık 9. geceden sonra hasar alıyor, 11-12. gecelerde bazen kaybediliyor.
+- **Açık sorun: 8. geceye kadar oyun hâlâ kolay ve ahşap sur belirgin fark yaratmıyor.** Robot surlu ve sursuz benzer sonuç alıyor. Robot suru yükseltmiyor ve hedef seçmiyor, bu yüzden son karar oynayarak verilmeli. Denenecek ilk ayarlar: zombi hasarı, ahşap sur canı, tabanca menzili.
+
+**Yorumladığım yerler:** Zengin damar birikir (her 5 gecede 2,2 kat, sonra 4,8 kat). Ağaçta 20 odun vardır ve 2 günde büyür. Yaralı tek kahraman hem yarı hızda yürür hem yarı hızda çalışır.
 
 ---
 
@@ -308,7 +335,7 @@ OYUN_PLANI'ndaki her oyun bölümünün kodda karşılığı:
 | VS Code, Visual Studio 2022 | ✅ vardı |
 | Unity Hub 4.0.4 | ✅ kuruldu |
 | Unity CLI 1.4.0 | ✅ kuruldu (Hub 4'te komut satırı işleri buna geçti) |
-| Unity 6000.7.1f1 + Android (SDK, NDK, OpenJDK) | ⏳ kurulum 25 Aralık 2026'da başlatıldı; `unity editors -i` ile bakılır |
+| Unity 6000.7.1f1 + Android (SDK, NDK, OpenJDK) | `unity editors -i` ile bakılır |
 | Unity girişi ve lisansı | 👤 bekliyor |
 | USB hata ayıklaması açık Android telefon | 👤 bekliyor |
 

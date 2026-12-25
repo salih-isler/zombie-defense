@@ -1,0 +1,8 @@
+{
+  "name": "Game.SimJobs",
+  "rootNamespace": "ZombieDefense.SimJobs",
+  "references": ["Game.Sim", "Unity.Burst", "Unity.Collections", "Unity.Mathematics"],
+  "includePlatforms": [],
+  "allowUnsafeCode": true,
+  "autoReferenced": true
+}

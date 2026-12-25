@@ -1,0 +1,8 @@
+{
+  "name": "Game.App",
+  "rootNamespace": "ZombieDefense.App",
+  "references": ["Game.Sim", "Game.SimJobs", "Game.View", "Game.UI", "Game.Platform", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}
