@@ -9,7 +9,7 @@ namespace ZombieDefense.View
     public sealed class HeroView : MonoBehaviour
     {
         private static readonly Color[] Shirts = { new Color(0.20f, 0.42f, 0.78f), new Color(0.86f, 0.52f, 0.18f), new Color(0.25f, 0.6f, 0.3f), new Color(0.5f, 0.4f, 0.35f), new Color(0.9f, 0.85f, 0.4f), new Color(0.65f, 0.2f, 0.2f) };
-        private Transform _root, _torso, _head, _armL, _armR, _legL, _legR, _tool, _gun, _pack, _ring; private Renderer _toolHead;
+        private Transform _root, _torso, _head, _armL, _armR, _legL, _legR, _tool, _gun, _rifle, _pack, _ring; private Renderer _toolHead;
         private float _stride, _speed, _recoil, _swing, _aim, _crouch, _lean, _sit, _down, _phase; private Quaternion _facing = Quaternion.identity; private Vector3 _last; private HeroState? _state; private readonly System.Collections.Generic.Queue<Vector3> _trail = new System.Collections.Generic.Queue<Vector3>();
         /// <summary>Bu karede alet kaynağa vurdu; efekt bununla eş zamanlı çıkar.</summary>
         public bool Struck { get; private set; }
@@ -35,6 +35,7 @@ namespace ZombieDefense.View
             _torso = Part("üst", _root, new Vector3(0, 0.78f, 0), new Vector3(0, 0.32f, 0), new Vector3(0.5f, 0.66f, 0.3f), shirt, m); _head = Part("baş", _torso, new Vector3(0, 0.7f, 0), new Vector3(0, 0.18f, 0), new Vector3(0.34f, 0.36f, 0.34f), skin, m);
             _armL = Part("kolL", _torso, new Vector3(-0.32f, 0.58f, 0), new Vector3(0, -0.28f, 0), new Vector3(0.14f, 0.6f, 0.16f), skin, m); _armR = Part("kolR", _torso, new Vector3(0.32f, 0.58f, 0), new Vector3(0, -0.28f, 0), new Vector3(0.14f, 0.6f, 0.16f), skin, m);
             _gun = Part("silah", _armR, new Vector3(0, -0.58f, 0), new Vector3(0, -0.12f, 0.05f), new Vector3(0.07f, 0.3f, 0.12f), new Color(0.15f, 0.15f, 0.17f), m);
+            _rifle = Part("tüfek", _armR, new Vector3(0, -0.58f, 0), new Vector3(0, -0.28f, 0.05f), new Vector3(0.07f, 0.95f, 0.09f), new Color(0.2f, 0.2f, 0.22f), m); Part("dipçik", _rifle, new Vector3(0, 0.22f, 0.02f), Vector3.zero, new Vector3(0.08f, 0.3f, 0.15f), new Color(0.45f, 0.28f, 0.16f), m); Part("dürbün", _rifle, new Vector3(0, -0.08f, 0.13f), Vector3.zero, new Vector3(0.05f, 0.22f, 0.06f), new Color(0.1f, 0.1f, 0.12f), m);
             _tool = Part("alet", _armR, new Vector3(0, -0.56f, 0), new Vector3(0, 0, 0.35f), new Vector3(0.06f, 0.06f, 0.9f), new Color(0.5f, 0.34f, 0.2f), m); var head = Part("uç", _tool, new Vector3(0, 0, 0.78f), Vector3.zero, new Vector3(0.08f, 0.4f, 0.14f), Color.gray, m); _toolHead = head.GetComponentInChildren<Renderer>();
             _pack = Part("yük", _torso, new Vector3(0, 0.35f, -0.28f), Vector3.zero, new Vector3(0.46f, 0.46f, 0.3f), new Color(0.55f, 0.4f, 0.25f), m);
             _ring = Part("seçim", transform, new Vector3(0, 0.04f, 0), Vector3.zero, new Vector3(1.3f, 0.02f, 1.3f), new Color(1f, 0.85f, 0.2f), m, PrimitiveType.Cylinder); _ring.gameObject.SetActive(false);
@@ -43,7 +44,10 @@ namespace ZombieDefense.View
 
         private static Vector3 Place(Hero h, float alpha) => new Vector3(Mathf.Lerp(h.Prev.X, h.Pos.X, alpha), h.State == HeroState.OnRoof ? WorldView.RoofHeight : 0, Mathf.Lerp(h.Prev.Y, h.Pos.Y, alpha));
         private static bool Indoors(HeroState? s) => s == HeroState.Home || s == HeroState.Unloading;
-        public Vector3 Muzzle => _gun.position + _torso.forward * 0.25f;
+        public Vector3 Muzzle => _gun.position + _torso.forward * (_rifle.gameObject.activeSelf ? 0.75f : 0.25f);
+        /// <summary>Baş üstü barların yeri; oturunca iner.</summary>
+        public Vector3 BarAnchor => transform.position + Vector3.up * (2.15f - 0.42f * _sit - 1.2f * _down);
+        public static Color ToolColor(int tier) => tier == 0 ? new Color(0.4f, 0.36f, 0.33f) : tier == 1 ? new Color(0.6f, 0.6f, 0.58f) : tier == 2 ? new Color(0.5f, 0.55f, 0.65f) : new Color(0.85f, 0.93f, 1f);
         public void OnShot() => _recoil = 1f;
         public void OnStrike() => _swing = 0f;
 
@@ -87,8 +91,8 @@ namespace ZombieDefense.View
             _armR.localRotation = Quaternion.Euler(right, 0, 0); _armL.localRotation = Quaternion.Euler(left, _aim * 22f, 0);
             _head.localRotation = Quaternion.Euler(-_lean * 0.6f, run < 0.1f && _aim < 0.1f ? Mathf.Sin(Time.time * 0.5f + _phase) * 22f : 0, 0);
             _root.localPosition = new Vector3(0, Mathf.Abs(Mathf.Sin(_stride)) * 0.07f * run - 0.42f * _sit - 0.22f * _crouch + 0.15f * _down, 0); if (_down > 0.01f) _root.rotation = _facing * Quaternion.Euler(-86f * _down, 0, 0);
-            _gun.gameObject.SetActive(!tooled || _aim > 0.5f); _tool.gameObject.SetActive(tooled && _aim <= 0.5f); if (tooled) _toolHead.sharedMaterial.color = h.Tool.Tier == 0 ? new Color(0.4f, 0.36f, 0.33f) : h.Tool.Tier == 1 ? new Color(0.6f, 0.6f, 0.58f) : h.Tool.Tier == 2 ? new Color(0.5f, 0.55f, 0.65f) : new Color(0.85f, 0.93f, 1f);
-            _pack.gameObject.SetActive(h.Cargo > 0); if (h.Cargo > 0) { _pack.localScale = Vector3.one * (0.5f + 0.5f * h.Cargo / Mathf.Max(1f, w.Config.Node(h.CargoKind).Load)); _pack.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_stride - 0.6f) * 7f * run); }
+            bool armed = !tooled || _aim > 0.5f; _gun.gameObject.SetActive(armed && h.Item == ItemKind.None); _rifle.gameObject.SetActive(armed && h.Item == ItemKind.Rifle); _tool.gameObject.SetActive(tooled && _aim <= 0.5f); if (tooled) _toolHead.sharedMaterial.color = ToolColor(h.Tool.Tier);
+            _pack.gameObject.SetActive(h.Cargo > 0); if (h.Cargo > 0) { _pack.localScale = Vector3.one * (0.5f + 0.5f * w.BagFill(h)); _pack.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(_stride - 0.6f) * 7f * run); }
         }
         private void OnDestroy() { foreach (var r in GetComponentsInChildren<Renderer>(true)) Destroy(r.sharedMaterial); }
     }

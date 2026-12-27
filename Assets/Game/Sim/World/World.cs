@@ -75,7 +75,7 @@ namespace ZombieDefense.Sim
         }
         public Vec2 RoofPosition(int slot)
         {
-            float e = Config.Map.HouseHalf - 0.8f;
+            float e = Config.Map.HouseHalf - 0.1f; // duvarın üstü
             switch (slot)
             {
                 case 0: return HouseCenter + new Vec2(e, e); case 1: return HouseCenter + new Vec2(e, -e);
@@ -84,9 +84,17 @@ namespace ZombieDefense.Sim
                  default: return HouseCenter + new Vec2(-e, 0); // ortası boş: evin içi görünür
             }
         }
-        public float FireRate(Hero h) => Config.Hero(h.Kind).Rate * (1f + Config.WeaponUpgrades.RateStep * h.RateLevel)
+        /// <summary>Elindeki silah: verilen eşya, yoksa karakterin kendi silahı.</summary>
+        public WeaponStats Weapon(Hero h) => h.Item == ItemKind.None ? (WeaponStats)Config.Hero(h.Kind) : Config.Item(h.Item);
+        public int BagSize(Hero h) => Config.Hero(h.Kind).Bag + Config.HeroUpgrades.BagStep * h.BagLevel;
+        /// <summary>Çantaya bu kaynaktan kaç tane sığar.</summary>
+        public int BagCapacity(Hero h, NodeKind k) => Math.Max(1, (int)(BagSize(h) / Config.Node(k).Weight + 0.001f));
+        /// <summary>Çantanın doluluğu, 0-1.</summary>
+        public float BagFill(Hero h) => h.Cargo <= 0 ? 0f : Math.Min(1f, h.Cargo / (float)BagCapacity(h, h.CargoKind));
+        public float MaxHpOf(Hero h) => Config.Hero(h.Kind).Hp * (1f + Config.HeroUpgrades.HpStep * h.HpLevel);
+        public float FireRate(Hero h) => Weapon(h).Rate * (1f + Config.WeaponUpgrades.RateStep * h.RateLevel)
             * (Cycle.Phase == Phase.Night && !FireBurning ? Config.HeroRules.NoFireRateFactor : 1f);
-        public float ShotDamage(Hero h) => Config.Hero(h.Kind).Damage * (1f + Config.WeaponUpgrades.DamageStep * h.DamageLevel);
+        public float ShotDamage(Hero h) => Weapon(h).Damage * (1f + Config.WeaponUpgrades.DamageStep * h.DamageLevel);
         /// <summary>Zengin damar: maden her 5 günde bir 2,2 kat değerlenir ve öyle kalır.</summary>
         public float GoldVeinFactor() => (float)Math.Pow(Config.Map.RichVeinFactor, (Cycle.Night - 1) / Config.Map.RichVeinEvery);
 
@@ -138,17 +146,52 @@ namespace ZombieDefense.Sim
             Events.Add(EventType.HouseUpgraded, HouseLevel); return BuildResult.Ok;
         }
 
-        public int WeaponCost(int level) => level < Config.WeaponUpgrades.Costs.Length ? Config.WeaponUpgrades.Costs[level] : 0;
+        private int[] UpgradeCosts(HeroUpgrade u) => u == HeroUpgrade.Hp ? Config.HeroUpgrades.HpCosts : u == HeroUpgrade.Bag ? Config.HeroUpgrades.BagCosts : Config.WeaponUpgrades.Costs;
+        public static int UpgradeLevel(Hero h, HeroUpgrade u) => u == HeroUpgrade.Damage ? h.DamageLevel : u == HeroUpgrade.Rate ? h.RateLevel : u == HeroUpgrade.Hp ? h.HpLevel : h.BagLevel;
+        public int MaxUpgradeLevel(HeroUpgrade u) => UpgradeCosts(u).Length;
+        /// <summary>Sıradaki seviyenin altını; en üstteyse 0.</summary>
+        public int UpgradeCost(Hero h, HeroUpgrade u) { var c = UpgradeCosts(u); int l = UpgradeLevel(h, u); return l < c.Length ? c[l] : 0; }
+        private bool Dark => Cycle.Phase == Phase.Night || Cycle.Phase == Phase.Dusk;
 
-        public BuildResult UpgradeWeapon(int heroId, bool damage)
+        public BuildResult UpgradeHero(int heroId, HeroUpgrade u)
         {
             var h = FindHero(heroId); if (h == null) return BuildResult.Invalid;
-            if (Cycle.Phase == Phase.Night || Cycle.Phase == Phase.Dusk) return BuildResult.NotNow;
-            int cost = WeaponCost(damage ? h.DamageLevel : h.RateLevel);
+            if (Dark) return BuildResult.NotNow;
+            int cost = UpgradeCost(h, u);
             if (cost == 0) return BuildResult.LimitReached;
             if (!Wallet.SpendGold(cost)) return BuildResult.NotEnough;
-            if (damage) h.DamageLevel++; else h.RateLevel++;
-            Events.Add(EventType.WeaponUpgraded, h.Id, damage ? 1 : 0); return BuildResult.Ok;
+            switch (u)
+            {
+                case HeroUpgrade.Damage: h.DamageLevel++; break;
+                case HeroUpgrade.Rate: h.RateLevel++; break;
+                case HeroUpgrade.Bag: h.BagLevel++; break;
+                default: h.HpLevel++; float old = h.MaxHp; h.MaxHp = MaxHpOf(h); h.Hp += h.MaxHp - old; break;
+            }
+            Events.Add(EventType.WeaponUpgraded, h.Id, (int)u); return BuildResult.Ok;
+        }
+
+        // ---- Eşya ----
+
+        /// <summary>Depoda bekleyen eşya sayısı, ItemKind sırasıyla.</summary>
+        public readonly int[] ItemStock = new int[Enum.GetValues(typeof(ItemKind)).Length];
+
+        public BuildResult CraftItem(ItemKind k)
+        {
+            if (k == ItemKind.None) return BuildResult.Invalid;
+            if (Dark) return BuildResult.NotNow;
+            var c = Config.Item(k); if (Level.Level < c.PlayerLevel) return BuildResult.Locked;
+            if (!TryPay(c.Cost)) return BuildResult.NotEnough;
+            ItemStock[(int)k]++; return BuildResult.Ok;
+        }
+
+        /// <summary>Depodaki eşyayı verir, eskisi depoya döner. None: eşyayı geri alır. Karakter evde olmalı.</summary>
+        public BuildResult GiveItem(int heroId, ItemKind k)
+        {
+            var h = FindHero(heroId); if (h == null || h.Item == k) return BuildResult.Invalid;
+            if (Dark || h.State != HeroState.Home) return BuildResult.NotNow;
+            if (k != ItemKind.None) { if (ItemStock[(int)k] <= 0) return BuildResult.NotEnough; ItemStock[(int)k]--; }
+            if (h.Item != ItemKind.None) ItemStock[(int)h.Item]++;
+            h.Item = k; h.Ammo = Weapon(h).Magazine; h.ReloadLeft = h.ShotTimer = 0; return BuildResult.Ok;
         }
 
         /// <summary>Şafak özetini kapatır, yeni günü başlatır.</summary>

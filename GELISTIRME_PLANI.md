@@ -28,6 +28,8 @@
 
 Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek kütüphanelerine karşı **derlenerek** denetlendi. Gölgelendiriciler, sahne kurulumu ve APK henüz sınanmadı.
 
+**27 Aralık:** Toplama süreleri oyuncunun isteğiyle yarıya indi, günlük kazanç yaklaşık 1,8 kat arttı; madenler artık tükenir ve her sabah yenilenir. Güncel günlük miktarlar OYUN_PLANI §2.5 tablosundadır.
+
 **Gün uzunluğu:** Gündüz 10 dakika (600 sn). Günlük kazanç aynı kalsın diye `balance.json`'daki toplama süreleri uzatıldı, alet hızları 1 / 1,25 / 1,5 / 1,75 oldu; OYUN_PLANI §2.5'teki saniyeler eskidir, günlük miktarlar geçerlidir. Oyuncu 1x, 2x, 5x, 10x hız seçer; gece 1x başlar.
 
 **Tek kapı:** Doğu duvarının ortasında (`World.Door`). Herkes oradan girip çıkar, önüne yapı kurulamaz.

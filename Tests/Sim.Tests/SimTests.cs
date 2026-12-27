@@ -212,6 +212,12 @@ public class GatherTests
         var w = T.World(); w.Storage.Capacity = 9999; var t = T.Node(w, NodeKind.Tree); t.Amount = 3; w.AssignGather(1, t.Id); T.Run(w, 590); Assert.True(t.Empty); Assert.True(w.Storage[ResourceKind.Wood] >= 20);
         w.Resources.NewDay(2); Assert.True(t.Empty); w.Resources.NewDay(3); Assert.Equal(20, t.Amount);
     }
+    [Fact] public void MinesRunOutAndRefillNextMorning()
+    {
+        var w = T.World(); w.Storage.Capacity = 9999; var g = T.Node(w, NodeKind.Gold); g.Amount = 7; w.AssignGather(1, g.Id); T.Run(w, 500, () => w.Heroes[0].State == HeroState.Home && w.Wallet.Gold == 7);
+        Assert.True(g.Empty); Assert.Equal(7, w.Wallet.Gold); Assert.Equal(HeroState.Home, w.Heroes[0].State); Assert.Equal(AssignResult.Invalid, w.AssignGather(1, g.Id));
+        w.Resources.NewDay(2); Assert.Equal(30, g.Amount); Assert.Equal(AssignResult.Ok, w.AssignGather(1, g.Id));
+    }
     [Fact] public void RichVein() { var w = T.World(); Assert.Equal(1f, w.GoldVeinFactor()); w.Cycle.Night = 6; Assert.Equal(2.2f, w.GoldVeinFactor(), 3); w.Cycle.Night = 11; Assert.Equal(4.84f, w.GoldVeinFactor(), 2); }
     [Fact] public void GateLetsHeroOutWallDoesNot()
     {
@@ -301,6 +307,49 @@ public class CombatTests
     }
 }
 
+public class HeroPanelTests
+{
+    [Fact] public void BagFillsPerHeroAndEmptiesAtHome()
+    {
+        var w = T.World(); var h = w.Heroes[0]; Assert.Equal((10, 8, 5), (w.BagCapacity(h, NodeKind.Tree), w.BagCapacity(h, NodeKind.Iron), w.BagCapacity(h, NodeKind.Gold))); Assert.Equal(0, w.BagFill(h));
+        w.AssignGather(1, T.Node(w, NodeKind.Tree).Id); T.Run(w, 60, () => h.Cargo == 1); Assert.Equal(0.1f, w.BagFill(h), 3); T.Run(w, 300, () => h.State == HeroState.Returning); Assert.Equal(1f, w.BagFill(h));
+        T.Run(w, 60, () => h.Cargo == 0); Assert.Equal(0, w.BagFill(h)); Assert.Equal(10, w.Storage[ResourceKind.Wood]);
+    }
+    [Fact] public void BagUpgradeCarriesMore()
+    {
+        var w = T.World(); T.Give(w, gold: 10); Assert.Equal(BuildResult.Ok, w.UpgradeHero(1, HeroUpgrade.Bag)); Assert.Equal(0, w.Wallet.Gold); Assert.Equal(BuildResult.NotEnough, w.UpgradeHero(1, HeroUpgrade.Bag));
+        w.AssignGather(1, T.Node(w, NodeKind.Tree).Id); T.Run(w, 400, () => w.Storage[ResourceKind.Wood] > 0); Assert.Equal(12, w.Storage[ResourceKind.Wood]);
+    }
+    [Fact] public void HpUpgradeStopsAtTop()
+    {
+        var w = T.World(); var h = w.Heroes[0]; h.Hp = 40; T.Give(w, gold: 100000); Assert.Equal(BuildResult.Ok, w.UpgradeHero(1, HeroUpgrade.Hp)); Assert.Equal(108, h.MaxHp, 2); Assert.Equal(48, h.Hp, 2);
+        for (int i = 0; i < 9; i++) w.UpgradeHero(1, HeroUpgrade.Hp); Assert.Equal(180, h.MaxHp, 2); Assert.Equal(BuildResult.LimitReached, w.UpgradeHero(1, HeroUpgrade.Hp)); w.SkipToDusk(); T.Run(w, 1); Assert.Equal(BuildResult.NotNow, w.UpgradeHero(1, HeroUpgrade.Bag));
+    }
+    [Fact] public void RifleIsCraftedGivenAndTakenBack()
+    {
+        var w = T.World(); var h = w.Heroes[0]; T.Give(w, 100, 0, 100, 100); Assert.Equal(BuildResult.Locked, w.CraftItem(ItemKind.Rifle)); w.Level.Add(28); Assert.Equal(BuildResult.NotEnough, w.GiveItem(1, ItemKind.Rifle));
+        Assert.Equal(BuildResult.Ok, w.CraftItem(ItemKind.Rifle)); Assert.Equal((80, 75, 60), (w.Storage[ResourceKind.Wood], w.Storage[ResourceKind.Iron], w.Wallet.Gold)); h.DamageLevel = 2;
+        w.AssignGather(1, T.Node(w, NodeKind.Tree).Id); Assert.Equal(BuildResult.NotNow, w.GiveItem(1, ItemKind.Rifle)); w.Recall(1); T.Run(w, 10, () => h.State == HeroState.Home);
+        Assert.Equal(BuildResult.Ok, w.GiveItem(1, ItemKind.Rifle)); Assert.Equal(0, w.ItemStock[1]); Assert.Equal(24, w.Weapon(h).Range); Assert.Equal(34 * 1.3f, w.ShotDamage(h), 2); Assert.Equal(8, h.Ammo);
+        Assert.Equal(BuildResult.Ok, w.GiveItem(1, ItemKind.None)); Assert.Equal(1, w.ItemStock[1]); Assert.Equal(12 * 1.3f, w.ShotDamage(h), 2);
+    }
+    [Fact] public void RifleShootsFarther()
+    {
+        foreach (var item in new[] { ItemKind.None, ItemKind.Rifle })
+        {
+            var w = T.World(); w.ItemStock[1] = 1; if (item != ItemKind.None) w.GiveItem(1, item); w.SkipToDusk(); T.To(w, Phase.Night); w.Waves.Stop(); w.Zombies.Clear(); w.Zombies.Add(ZombieKind.Walker, w.Heroes[0].Pos + new Vec2(21, 0), 1e6f, 1, 0); T.Run(w, 0.5f);
+            Assert.Equal(item == ItemKind.Rifle, w.Zombies.Hp[0] < 1e6f);
+        }
+    }
+    [Fact] public void SavedAndOldSavesStillLoad()
+    {
+        var w = T.World(); T.Give(w, gold: 1000); w.UpgradeHero(1, HeroUpgrade.Hp); w.UpgradeHero(1, HeroUpgrade.Bag); w.ItemStock[1] = 2; w.GiveItem(1, ItemKind.Rifle); w.SkipToDusk(); T.To(w, Phase.Dawn); string json = SaveGame.Capture(w).ToJson();
+        var b = SaveGame.FromJson(json).Restore(T.Config()); var h = b.Heroes[0]; Assert.Equal((ItemKind.Rifle, 1, 12), (h.Item, b.ItemStock[1], b.BagSize(h))); Assert.Equal(108, h.MaxHp, 2);
+        var o = Newtonsoft.Json.Linq.JObject.Parse(json); o.Remove("ItemStock"); foreach (var x in o["Heroes"]!) foreach (var k in new[] { "HpLevel", "BagLevel", "Item" }) ((Newtonsoft.Json.Linq.JObject)x).Remove(k);
+        var c = SaveGame.FromJson(o.ToString()).Restore(T.Config()); Assert.Equal((ItemKind.None, 0, 10), (c.Heroes[0].Item, c.ItemStock[1], c.BagSize(c.Heroes[0])));
+    }
+}
+
 public class SaveTests
 {
     private static World AtDawn() { var w = T.World(11); T.Give(w, 500, 50, 0, 40, 9); w.Level.Add(100); w.Builder.PlaceWalls(WallTier.Wood, T.Ring()); w.Builder.ToggleGate(w.Grid.Structures[0].Id); w.Heroes[0].DamageLevel = 3; w.AssignGather(1, T.Node(w, NodeKind.Tree).Id); w.Storage.Capacity = 120; T.To(w, Phase.Dawn); return w; }
@@ -340,10 +389,10 @@ public class PerformanceTests
 }
 
 // OYUN_PLANI §2.5: bir kahramanın bir günde topladığı. Her kaynak ayrı sınıfta, xUnit sınıfları paralel koşar.
-public class WoodYield { [Theory, InlineData(0, 42), InlineData(1, 52), InlineData(2, 62), InlineData(3, 72)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Tree, tier, expected); }
-public class StoneYield { [Theory, InlineData(0, 23), InlineData(1, 29), InlineData(2, 35), InlineData(3, 40)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Rock, tier, expected); }
-public class IronYield { [Theory, InlineData(1, 22), InlineData(2, 26), InlineData(3, 29)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Iron, tier, expected); }
-public class GoldYield { [Theory, InlineData(0, 11), InlineData(1, 13), InlineData(2, 14), InlineData(3, 16)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Gold, tier, expected); }
+public class WoodYield { [Theory, InlineData(0, 76), InlineData(1, 92), InlineData(2, 108), InlineData(3, 122)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Tree, tier, expected); }
+public class StoneYield { [Theory, InlineData(0, 43), InlineData(1, 53), InlineData(2, 62), InlineData(3, 70)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Rock, tier, expected); }
+public class IronYield { [Theory, InlineData(1, 44), InlineData(2, 51), InlineData(3, 58)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Iron, tier, expected); }
+public class GoldYield { [Theory, InlineData(0, 20), InlineData(1, 23), InlineData(2, 27), InlineData(3, 31)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Gold, tier, expected); }
 
 static class Yield
 {

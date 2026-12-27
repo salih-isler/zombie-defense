@@ -24,6 +24,7 @@ namespace ZombieDefense.App
             _quality = gameObject.AddComponent<QualityScaler>(); _perf = gameObject.AddComponent<PerfLog>(); _input = gameObject.AddComponent<TouchInput>(); _hud = gameObject.AddComponent<Hud>(); _view = new GameObject("Görüntü").AddComponent<WorldView>();
             _fx = new EffectsPool(Assets.Crowd) { CoinArrived = () => _hud.PulseGold() }; _zombies = new ZombieRenderer(Assets.Crowd);
             _input.Blocked = p => _hud.IsOver(p) || _hud.WindowOpen; _input.Tap += OnTap; _input.DragStart += p => _build?.DragStart(p); _input.Drag += (a, b) => { if (_build == null || !_build.Drag(b)) Rig.Drag(a, b); }; _input.DragEnd += _ => _build?.DragEnd(); _input.Down += () => Rig.Stop(); _input.Pan += (a, b) => Rig.Drag(a, b); _input.Pinch += f => Rig.Zoom(f);
+            _hud.HeadOf = id => _heroViews.TryGetValue(id, out var v) ? v.BarAnchor : (Vector3?)null;
             _quality.Changed += ApplyQuality;
             if (StartAutopilot()) return;
             var save = GameStorage.Main.Read(); Use(save != null ? save.Restore(_config) : NewWorld()); if (_w.Cycle.Phase == Phase.Dawn) _hud.OpenDawn();
@@ -73,7 +74,7 @@ namespace ZombieDefense.App
                 var e = q[i];
                 switch (e.Type)
                 {
-                    case EventType.ShotFired: if (_heroViews.TryGetValue(e.A, out var hv)) { hv.OnShot(); var hero = _w.FindHero(e.A); if (hero != null && _config.Hero(hero.Kind).ProjectileSpeed <= 0) { _fx.Shot(hv.Muzzle, WorldView.V(e.To, 1f)); Rig.Shake(0.02f); } } break;
+                    case EventType.ShotFired: if (_heroViews.TryGetValue(e.A, out var hv)) { hv.OnShot(); var hero = _w.FindHero(e.A); if (hero != null && _w.Weapon(hero).ProjectileSpeed <= 0) { _fx.Shot(hv.Muzzle, WorldView.V(e.To, 1f)); Rig.Shake(0.02f); } } break;
                     case EventType.ZombieHit: _fx.Burst(WorldView.V(e.To, 1.1f), new Vector3(e.To.X - e.From.X, 0, e.To.Y - e.From.Y).normalized, 3, new Color(0.35f, 0.5f, 0.25f), 4f, 0.12f); break;
                     case EventType.ZombieDied: _zombies.OnDeath(e); _fx.Burst(WorldView.V(e.From, 0.8f), Vector3.up, 6, new Color(0.3f, 0.45f, 0.22f), 3.5f, 0.16f); break;
                     case EventType.CoinDropped: _fx.DropCoin(WorldView.V(e.From), e.A); break;
@@ -82,6 +83,7 @@ namespace ZombieDefense.App
                     case EventType.StructureDamaged: _fx.Burst(WorldView.V(e.From, 0.9f), Vector3.up, 2, new Color(0.55f, 0.4f, 0.25f), 3f, 0.14f); break;
                     case EventType.StructureDestroyed: _fx.Burst(WorldView.V(e.From, 0.8f), Vector3.up, 18, new Color(0.55f, 0.4f, 0.25f), 6f, 0.3f); Rig.Shake(0.12f); break;
                     case EventType.StructuresChanged: _view.RefreshStructures(); break;
+                    case EventType.NodeDepleted: if (e.B != (int)NodeKind.Tree) _fx.Burst(WorldView.V(e.From, 0.5f), Vector3.up, 12, e.B == (int)NodeKind.Bush || e.B == (int)NodeKind.FruitTree ? new Color(0.35f, 0.6f, 0.3f) : new Color(0.6f, 0.6f, 0.62f), 2.5f, 0.18f); break;
                     case EventType.StorageFull: _hud.Toast("Depo dolu. Evi büyütürsen daha çok sığar.", true); break;
                     case EventType.NoToolAvailable: _hud.Toast(e.B == (int)NodeKind.Tree ? "Boşta balta yok. Evden üretebilirsin." : e.B == (int)NodeKind.Iron ? "Demir için en az taş kazma gerekir." : "Boşta kazma yok. Evden üretebilirsin.", true); break;
                     case EventType.NoPath: _hud.Toast("Yol yok. Surda bir kapı aç.", true); break;
@@ -130,7 +132,7 @@ namespace ZombieDefense.App
             var roof = _w.FindHero(_selected); if (roof != null && roof.State == HeroState.OnRoof) for (int i = 0; i < World.RoofSlots; i++) if (Near(s, WorldView.V(_w.RoofPosition(i), WorldView.RoofHeight), 1.1f)) { _w.HeroSystem.SetRoofSlot(roof, i); return; }
             if (_w.Cycle.Phase == Phase.Night) { int best = -1; float bd = float.MaxValue; for (int i = 0; i < _w.Zombies.Count; i++) { var p = WorldView.V(_w.Zombies.Pos(i), 0.9f); if (!Near(s, p, 1.6f)) continue; float d = Pixels(s, p); if (d < bd) { bd = d; best = i; } } if (best >= 0) { _w.SetPriority(_selected, _w.Zombies.Id[best]); _hud.Toast("Öncelikli hedef"); return; } }
             if (!Rig.Ground(s, out var g)) return; var at = new Vec2(g.x, g.z); var hero = _w.FindHero(_selected);
-            foreach (var n in _w.Resources.Nodes) if (_w.Fog.IsSeen(n.Pos) && Near(s, WorldView.V(n.Pos, 0.9f), 1.9f)) { if (hero == null) _hud.Toast("Önce bir adam seç."); else Report(_w.AssignGather(hero.Id, n.Id)); return; }
+            foreach (var n in _w.Resources.Nodes) if (!n.Empty && _w.Fog.IsSeen(n.Pos) && Near(s, WorldView.V(n.Pos, 0.9f), 1.9f)) { if (hero == null) _hud.Toast("Önce bir adam seç."); else Report(_w.AssignGather(hero.Id, n.Id)); return; }
             if (_w.DistanceToHouse(at) < 1.5f) { if (hero != null && hero.Outside) { _w.Recall(hero.Id); return; } _hud.OpenHouse(); return; }
             if (hero != null && (!_w.Fog.IsSeen(at) || NearSurvivor(at))) { Report(_w.AssignExplore(hero.Id, at)); return; }
             _selected = 0;
@@ -142,7 +144,7 @@ namespace ZombieDefense.App
 
         // ---- Arayüz istekleri ----
 
-        public void SelectHero(int id) { if (_selected == id) { var h = _w.FindHero(id); if (h != null) _hud.OpenHero(h); return; } _selected = id; }
+        public void SelectHero(int id) { if (_selected == id) { var h = _w.FindHero(id); if (h != null) _hud.OpenHeroes(id); return; } _selected = id; }
         public void RepeatJobs() { if (_w.RepeatJobs() == 0) _hud.Toast("Dönülecek iş yok."); }
         public void SkipDay() => _w.SkipToDusk();
         public void NextDay() { _w.StartDay(); SetSpeed(_daySpeed); }
@@ -151,7 +153,10 @@ namespace ZombieDefense.App
         private static readonly int[] Speeds = { 1, 2, 5, 10 }; private int _speed = 1, _daySpeed = 1;
         public void NextSpeed() { SetSpeed(Speeds[(System.Array.IndexOf(Speeds, _speed) + 1) % Speeds.Length]); if (_w.Cycle.Phase == Phase.Day) _daySpeed = _speed; }
         private void SetSpeed(int s) { _speed = s; _hud.SetSpeed(s); if (!_autopilot) Time.timeScale = s; }
-        public void UpgradeWeapon(int hero, bool damage) => _w.UpgradeWeapon(hero, damage);
+        public void UpgradeHero(int hero, HeroUpgrade u) => Tell(_w.UpgradeHero(hero, u));
+        public void CraftItem(ItemKind k) { var r = _w.CraftItem(k); if (r == BuildResult.Ok) _hud.Toast(_config.Item(k).Name + " depoda, bir karaktere verebilirsin."); else Tell(r); }
+        public void GiveItem(int hero, ItemKind k) => Tell(_w.GiveItem(hero, k));
+        private void Tell(BuildResult r) { if (r != BuildResult.Ok) _hud.Toast(r == BuildResult.NotNow ? "Şimdi yapılamaz." : r == BuildResult.Locked ? "Seviyen henüz yetmiyor." : BuildController.Explain(r), true); }
         public void UpgradeHouse() => _w.UpgradeHouse();
         public void RepairHouse() => _w.RepairHouse();
         public void Craft(ToolKind kind, int tier, Tool upgrade) => _w.Tools.Craft(kind, tier, upgrade);

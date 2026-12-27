@@ -20,21 +20,21 @@
     { "Kind": "Armored", "Enabled": false, "FirstNight": 14, "Share": 0.1, "Hp": 160, "Speed": 1.2, "Gold": 4, "Damage": 12, "AttackInterval": 1.5, "Armor": 6 }
   ],
   "Heroes": [
-    { "Kind": "Pistol", "Enabled": true, "Name": "Tabancalı", "Hp": 100, "Damage": 12, "Rate": 2.5, "Range": 16, "Pellets": 1, "Magazine": 12, "ReloadSeconds": 1.5, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 3, "HuntSkill": 3, "ScienceSkill": 1 },
-    { "Kind": "Sling", "Enabled": true, "Name": "Sapancı", "Hp": 100, "Damage": 8, "Rate": 1.8, "Range": 14, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 24, "StunSeconds": 0.6, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 4, "ScienceSkill": 2 },
-    { "Kind": "Archer", "Enabled": false, "Name": "Okçu", "Hp": 100, "Damage": 30, "Rate": 0.8, "Range": 22, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 32, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 5, "ScienceSkill": 2 },
-    { "Kind": "Stone", "Enabled": false, "Name": "Taşçı", "Hp": 100, "Damage": 25, "Rate": 0.6, "Range": 10, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 14, "StunSeconds": 0, "SplashRadius": 1.8, "GatherSkill": 5, "HuntSkill": 1, "ScienceSkill": 1 },
-    { "Kind": "Inventor", "Enabled": false, "Name": "Mucit", "Hp": 80, "Damage": 5, "Rate": 3, "Range": 12, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 1, "HuntSkill": 1, "ScienceSkill": 5 },
-    { "Kind": "Shotgun", "Enabled": false, "Name": "Pompalı", "Hp": 130, "Damage": 5, "Rate": 0.9, "Range": 9, "Pellets": 14, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 4, "HuntSkill": 2, "ScienceSkill": 1 }
+    { "Kind": "Pistol", "Enabled": true, "Name": "Tabancalı", "WeaponName": "Tabanca", "Bag": 10, "Hp": 100, "Damage": 12, "Rate": 2.5, "Range": 16, "Pellets": 1, "Magazine": 12, "ReloadSeconds": 1.5, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 3, "HuntSkill": 3, "ScienceSkill": 1 },
+    { "Kind": "Sling", "Enabled": true, "Name": "Sapancı", "WeaponName": "Sapan", "Bag": 10, "Hp": 100, "Damage": 8, "Rate": 1.8, "Range": 14, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 24, "StunSeconds": 0.6, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 4, "ScienceSkill": 2 },
+    { "Kind": "Archer", "Enabled": false, "Name": "Okçu", "WeaponName": "Yay", "Bag": 10, "Hp": 100, "Damage": 30, "Rate": 0.8, "Range": 22, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 32, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 5, "ScienceSkill": 2 },
+    { "Kind": "Stone", "Enabled": false, "Name": "Taşçı", "WeaponName": "Taş", "Bag": 14, "Hp": 100, "Damage": 25, "Rate": 0.6, "Range": 10, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 14, "StunSeconds": 0, "SplashRadius": 1.8, "GatherSkill": 5, "HuntSkill": 1, "ScienceSkill": 1 },
+    { "Kind": "Inventor", "Enabled": false, "Name": "Mucit", "WeaponName": "Çivi tabancası", "Bag": 8, "Hp": 80, "Damage": 5, "Rate": 3, "Range": 12, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 1, "HuntSkill": 1, "ScienceSkill": 5 },
+    { "Kind": "Shotgun", "Enabled": false, "Name": "Pompalı", "WeaponName": "Pompalı tüfek", "Bag": 12, "Hp": 130, "Damage": 5, "Rate": 0.9, "Range": 9, "Pellets": 14, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 4, "HuntSkill": 2, "ScienceSkill": 1 }
   ],
   "HeroRules": { "Speed": 4, "TurnaroundSeconds": 1.5, "SkillStep": 0.15, "InjuredFactor": 0.5, "ZombieSightRange": 8, "ArmorMinFactor": 0.25, "NoFireRateFactor": 0.85, "FireWood": 6, "FoodPerHero": 2, "HungryHpFactor": 0.5 },
   "Nodes": [
-    { "Kind": "Tree", "Distance": 15, "Seconds": 14, "Load": 10, "Amount": 20, "RegrowDays": 2, "Tool": "Axe", "MinToolTier": 0 },
-    { "Kind": "Rock", "Distance": 28, "Seconds": 24.5, "Load": 10, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
-    { "Kind": "Iron", "Distance": 35, "Seconds": 28, "Load": 8, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 1 },
-    { "Kind": "Gold", "Distance": 45, "Seconds": 52, "Load": 5, "Amount": 0, "RegrowDays": 0, "Tool": "Pickaxe", "MinToolTier": 0 },
-    { "Kind": "Bush", "Distance": 11, "Seconds": 10.5, "Load": 8, "Amount": 8, "RegrowDays": 2, "Tool": "None", "MinToolTier": 0 },
-    { "Kind": "FruitTree", "Distance": 14, "Seconds": 10.5, "Load": 12, "Amount": 12, "RegrowDays": 3, "Tool": "None", "MinToolTier": 0 }
+    { "Kind": "Tree", "Distance": 15, "Seconds": 7, "Weight": 1, "Amount": 20, "RegrowDays": 2, "Tool": "Axe", "MinToolTier": 0 },
+    { "Kind": "Rock", "Distance": 28, "Seconds": 12.25, "Weight": 1, "Amount": 30, "RegrowDays": 1, "Tool": "Pickaxe", "MinToolTier": 0 },
+    { "Kind": "Iron", "Distance": 35, "Seconds": 14, "Weight": 1.25, "Amount": 24, "RegrowDays": 1, "Tool": "Pickaxe", "MinToolTier": 1 },
+    { "Kind": "Gold", "Distance": 45, "Seconds": 26, "Weight": 2, "Amount": 30, "RegrowDays": 1, "Tool": "Pickaxe", "MinToolTier": 0 },
+    { "Kind": "Bush", "Distance": 11, "Seconds": 5.25, "Weight": 1, "Amount": 8, "RegrowDays": 2, "Tool": "None", "MinToolTier": 0 },
+    { "Kind": "FruitTree", "Distance": 14, "Seconds": 5.25, "Weight": 1, "Amount": 12, "RegrowDays": 3, "Tool": "None", "MinToolTier": 0 }
   ],
   "ToolCraftSeconds": 10,
   "Tools": [
@@ -77,5 +77,9 @@
     { "Hero": "Inventor", "Enabled": false, "FromDay": 5, "Spots": [[6, 114], [8, 116], [5, 112]] },
     { "Hero": "Archer", "Enabled": false, "FromDay": 8, "Spots": [[140, 30], [138, 25], [142, 35]] }
   ],
+  "Items": [
+    { "Kind": "Rifle", "Name": "Tüfek", "PlayerLevel": 3, "Cost": { "Wood": 20, "Iron": 25, "Gold": 40 }, "Damage": 34, "Rate": 1.2, "Range": 24, "Pellets": 1, "Magazine": 8, "ReloadSeconds": 2 }
+  ],
+  "HeroUpgrades": { "HpStep": 0.08, "HpCosts": [10, 17, 29, 49, 84, 142, 241, 410, 698, 1186], "BagStep": 2, "BagCosts": [10, 17, 29, 49, 84] },
   "WeaponUpgrades": { "DamageStep": 0.15, "RateStep": 0.06, "Costs": [8, 14, 23, 39, 67, 114, 193, 328, 558, 949] }
 }

@@ -134,6 +134,10 @@ Her kahramanın üç iş özelliği vardır (5 en iyisi). Doğru adamı doğru i
 
 Kalıcı ölümü çıkardım: telefonda uzun süre emek verilen kahramanı kaybeden oyuncu genelde oyunu siler.
 
+**Karakter paneli:** "Karakterler" düğmesi sahip olunan karakterleri listeler. Her karakterin dört geliştirmesi vardır: hasar, atış hızı, can (+%8) ve çanta (+2, en çok 5 kez). Panelden eşya da verilir: **tüfek** (34 hasar, 1,2 atış/sn, 24 m; 3. seviyede, 20 odun + 25 demir + 40 altın) her karaktere verilebilir ve geri alınabilir. Geliştirmeler karakterde kalır. Eşya yalnız gündüz veya şafakta, karakter evdeyken değişir.
+
+**Çanta ve can barı:** Her karakterin çanta kapasitesi vardır (çoğu 10, Taşçı 14, Pompalı 12, Mucit 8). Demir çantada 1,25, altın 2 yer kaplar; aşağıdaki "Yük" sütunu 10'luk çanta içindir. Çantada yük varken baş üstünde yeşil bar görünür, boşalınca kaybolur. Can barı (kırmızı) yalnız can eksikken, yeşil barın üstünde görünür.
+
 ### 2.5 Kaynaklar
 
 Toplama süresi kaynağa ve **alete** göre değişir. Altın, odundan 3 kat yavaş kazılır.
@@ -149,10 +153,12 @@ Bir kahramanın bir günde topladığı (yol dahil):
 
 | Alet | Odun | Taş | Demir | Altın |
 |---|---|---|---|---|
-| Kötü | 42 | 23 | yapamaz | 11 |
-| Taş | 52 | 29 | 22 | 13 |
-| Demir | 62 | 35 | 26 | 14 |
-| Çelik | 72 | 40 | 29 | 16 |
+| Kötü | 76 | 43 | yapamaz | 20 |
+| Taş | 92 | 53 | 44 | 23 |
+| Demir | 108 | 62 | 51 | 27 |
+| Çelik | 122 | 70 | 58 | 31 |
+
+**Tükenme:** Bir ağaçta 20 odun, kayada 30 taş, demir madeninde 24 demir, altın madeninde 30 altın vardır. Ağaç bitince devrilip kaybolur; maden, çalı ve meyve ağacı tüketildikçe küçülerek kaybolur. Madenler her sabah, ağaç ve çalı 2, meyve ağacı 3 günde yenilenir.
 
 | Kaynak | Nereden | Kullanımı |
 |---|---|---|
@@ -174,7 +180,7 @@ Bir kahramanın bir günde topladığı (yol dahil):
 
 ### 2.6 Ev ve serbest inşa
 
-**Ev:** Tek katlı, üstü açık: içerideki depo yığınları ve adamlar hep görünür. Kahramanlar gece duvar kenarındaki nöbet platformlarında durur: dört köşe, doğu ve batı ortası. (Belgede "çatı" geçen yerler bu platformlardır.) Oyuncu kahramanı sürükleyip yerini değiştirir.
+**Ev:** Tek katlı, üstü açık: içerideki depo yığınları ve adamlar hep görünür. İçerisi tek açık alandır; tek bölme kuzeybatı köşedeki alçak duvarlı **hazine odasıdır** (altın, demir, sandık). Üç alet deposu vardır: balta rafı, kazma rafı ve üretim tezgâhı; raflar boştaki aletleri gösterir. Kahramanlar gece duvarların üstündeki küçük nöbet platformlarında durur: dört köşe, doğu ve batı ortası. (Belgede "çatı" geçen yerler bu platformlardır.) Oyuncu kahramanı sürükleyip yerini değiştirir.
 
 | Ev seviyesi | Can | Depo (her kaynaktan) | Bedel | En erken gece |
 |---|---|---|---|---|

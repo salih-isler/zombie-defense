@@ -9,6 +9,9 @@ namespace ZombieDefense.Sim
     public enum ToolKind { None, Axe, Pickaxe }
     public enum ZombieKind { Walker, Runner, Jumper, Spitter, Armored }
     public enum HeroKind { Pistol, Sling, Archer, Stone, Inventor, Shotgun }
+    /// <summary>Karaktere verilebilen eşya. None: kendi silahı.</summary>
+    public enum ItemKind { None, Rifle }
+    public enum HeroUpgrade { Damage, Rate, Hp, Bag }
     public enum WallTier { Wood, Stone, Iron }
     public enum Direction { East, North, South, West }
 
@@ -53,13 +56,21 @@ namespace ZombieDefense.Sim
         public ZombieKind Kind; public bool Enabled; public int FirstNight; public float Share;
         public float Hp, Speed; public int Gold; public float Damage, AttackInterval, Armor;
     }
-    public sealed class HeroConfig
+    public abstract class WeaponStats
     {
-        public HeroKind Kind; public bool Enabled; public string Name = "";
-        public float Hp, Damage, Rate, Range; public int Pellets, Magazine; public float ReloadSeconds;
+        public float Damage, Rate, Range; public int Pellets, Magazine; public float ReloadSeconds;
         public float ProjectileSpeed, StunSeconds, SplashRadius;
+    }
+    /// <summary>Karakter ve kendi silahı.</summary>
+    public sealed class HeroConfig : WeaponStats
+    {
+        public HeroKind Kind; public bool Enabled; public string Name = "", WeaponName = "";
+        public float Hp; public int Bag;
         public int GatherSkill, HuntSkill, ScienceSkill;
     }
+    /// <summary>Üretilip karaktere verilen silah.</summary>
+    public sealed class ItemConfig : WeaponStats { public ItemKind Kind; public string Name = ""; public Cost Cost; public int PlayerLevel; }
+    public sealed class HeroUpgradeConfig { public float HpStep; public int BagStep; public int[] HpCosts = Array.Empty<int>(), BagCosts = Array.Empty<int>(); }
     public sealed class HeroRules
     {
         public float Speed, TurnaroundSeconds, SkillStep, InjuredFactor, ZombieSightRange, ArmorMinFactor;
@@ -67,7 +78,7 @@ namespace ZombieDefense.Sim
     }
     public sealed class NodeConfig
     {
-        public NodeKind Kind; public float Distance, Seconds; public int Load, Amount, RegrowDays;
+        public NodeKind Kind; public float Distance, Seconds; /* çantada kapladığı yer */ public float Weight; public int Amount, RegrowDays;
         public ToolKind Tool; public int MinToolTier;
     }
     public sealed class ToolConfig { public float Speed; public Cost Cost; public int PlayerLevel; public bool NeedsResearch; }
@@ -102,7 +113,10 @@ namespace ZombieDefense.Sim
         public List<PlayerLevelConfig> PlayerLevels = new List<PlayerLevelConfig>();
         public List<SurvivorConfig> Survivors = new List<SurvivorConfig>();
         public UpgradeConfig WeaponUpgrades = new UpgradeConfig();
+        public List<ItemConfig> Items = new List<ItemConfig>();
+        public HeroUpgradeConfig HeroUpgrades = new HeroUpgradeConfig();
 
+        public ItemConfig Item(ItemKind k) => Items[(int)k - 1];
         public ZombieConfig Zombie(ZombieKind k) => Zombies[(int)k];
         public HeroConfig Hero(HeroKind k) => Heroes[(int)k];
         public NodeConfig Node(NodeKind k) => Nodes[(int)k];
@@ -138,8 +152,10 @@ namespace ZombieDefense.Sim
             InOrder(Nodes, n => (int)n.Kind, typeof(NodeKind), "Nodes");
             InOrder(Walls, w => (int)w.Tier, typeof(WallTier), "Walls");
             foreach (var z in Zombies) Check(z.Hp > 0 && z.Speed > 0 && z.AttackInterval > 0, $"Zombies.{z.Kind}: can, hız ve aralık pozitif olmalı");
-            foreach (var h in Heroes) Check(h.Hp > 0 && h.Rate > 0 && h.Range > 0 && h.Pellets > 0, $"Heroes.{h.Kind}: can, atış hızı, menzil ve saçma pozitif olmalı");
-            foreach (var n in Nodes) Check(n.Seconds > 0 && n.Load > 0, $"Nodes.{n.Kind}: süre ve yük pozitif olmalı");
+            foreach (var h in Heroes) Check(h.Hp > 0 && h.Rate > 0 && h.Range > 0 && h.Pellets > 0 && h.Bag > 0, $"Heroes.{h.Kind}: can, atış hızı, menzil, saçma ve çanta pozitif olmalı");
+            Check(Items.Count == Enum.GetValues(typeof(ItemKind)).Length - 1, "Items: her eşya için bir satır olmalı");
+            for (int i = 0; i < Items.Count; i++) Check((int)Items[i].Kind == i + 1 && Items[i].Damage > 0 && Items[i].Rate > 0 && Items[i].Range > 0 && Items[i].Pellets > 0, $"Items[{i}]: sıra veya silah değerleri hatalı");
+            foreach (var n in Nodes) Check(n.Seconds > 0 && n.Weight > 0, $"Nodes.{n.Kind}: süre ve ağırlık pozitif olmalı");
             Check(Tools.Count == 4, "Tools: 4 seviye olmalı");
             Check(HouseLevels.Count > 0, "HouseLevels boş");
             Check(PlayerLevels.Count > 0 && PlayerLevels[0].Xp == 0, "PlayerLevels 0 XP ile başlamalı");

@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 
 namespace ZombieDefense.Sim
 {
-    public sealed class SavedHero { public int Id; public HeroKind Kind; public float Hp; public bool Injured; public int DamageLevel, RateLevel, RoofSlot; public Job LastJob; }
+    public sealed class SavedHero { public int Id; public HeroKind Kind; public float Hp; public bool Injured; public int DamageLevel, RateLevel, HpLevel, BagLevel, RoofSlot; public ItemKind Item; public Job LastJob; }
     public sealed class SavedStructure { public int Id; public StructureKind Kind; public WallTier Tier; public bool Gate; public int X, Y; public float Hp; }
     public sealed class SavedTool { public ToolKind Kind; public int Tier; }
     public sealed class SavedNode { public Vec2 Pos; public NodeKind Kind; public int Amount, EmptySince; }
@@ -16,7 +16,7 @@ namespace ZombieDefense.Sim
         public const int CurrentVersion = 1;
         public int Version = CurrentVersion;
         public int Day, Night, Gold, Gems, NightGold, NightKills, Xp, HouseLevel, NextHeroId; public bool Lost; public float HouseHp; public ulong RngState;
-        public int[] Storage = Array.Empty<int>(); public string Fog = "";
+        public int[] Storage = Array.Empty<int>(), ItemStock = Array.Empty<int>(); public string Fog = "";
         public ToolKind Crafting; public int CraftTier, ResearchedTier; public float CraftLeft;
         public List<SavedHero> Heroes = new List<SavedHero>(); public List<SavedStructure> Structures = new List<SavedStructure>();
         public List<SavedTool> Tools = new List<SavedTool>(); public List<SavedNode> Nodes = new List<SavedNode>(); public List<Survivor> Survivors = new List<Survivor>();
@@ -27,13 +27,13 @@ namespace ZombieDefense.Sim
             var s = new SaveGame
             {
                 Day = w.Cycle.Day, Night = w.Cycle.Night, Lost = w.Cycle.LostLastNight, Gold = w.Wallet.Gold, Gems = w.Wallet.Gems, NightGold = w.Wallet.NightGold, NightKills = w.NightKills, Xp = w.Level.Xp,
-                HouseLevel = w.HouseLevel, HouseHp = w.HouseHp, RngState = w.Rng.State, NextHeroId = w.NextHeroId, Storage = w.Storage.Copy(),
+                HouseLevel = w.HouseLevel, HouseHp = w.HouseHp, RngState = w.Rng.State, NextHeroId = w.NextHeroId, Storage = w.Storage.Copy(), ItemStock = (int[])w.ItemStock.Clone(),
                 Crafting = w.Tools.Crafting, CraftTier = w.Tools.CraftTier, CraftLeft = w.Tools.CraftLeft, ResearchedTier = w.Tools.ResearchedTier
             };
             var bits = new byte[(w.Fog.Seen.Length + 7) / 8];
             for (int i = 0; i < w.Fog.Seen.Length; i++) if (w.Fog.Seen[i]) bits[i >> 3] |= (byte)(1 << (i & 7));
             s.Fog = Convert.ToBase64String(bits);
-            foreach (var h in w.Heroes) s.Heroes.Add(new SavedHero { Id = h.Id, Kind = h.Kind, Hp = h.Hp, Injured = h.Injured, DamageLevel = h.DamageLevel, RateLevel = h.RateLevel, RoofSlot = h.RoofSlot, LastJob = h.LastJob });
+            foreach (var h in w.Heroes) s.Heroes.Add(new SavedHero { Id = h.Id, Kind = h.Kind, Hp = h.Hp, Injured = h.Injured, DamageLevel = h.DamageLevel, RateLevel = h.RateLevel, HpLevel = h.HpLevel, BagLevel = h.BagLevel, Item = h.Item, RoofSlot = h.RoofSlot, LastJob = h.LastJob });
             foreach (var x in w.Grid.Structures) s.Structures.Add(new SavedStructure { Id = x.Id, Kind = x.Kind, Tier = x.Tier, Gate = x.Gate, X = x.X, Y = x.Y, Hp = x.Hp });
             foreach (var t in w.Tools.Tools) s.Tools.Add(new SavedTool { Kind = t.Kind, Tier = t.Tier });
             foreach (var n in w.Resources.Nodes) s.Nodes.Add(new SavedNode { Pos = n.Pos, Kind = n.Kind, Amount = n.Amount, EmptySince = n.EmptySinceDay });
@@ -49,11 +49,12 @@ namespace ZombieDefense.Sim
             w.HouseLevel = Math.Max(1, Math.Min(HouseLevel, c.HouseLevels.Count)); w.Storage.Capacity = c.HouseLevels[w.HouseLevel - 1].Storage; w.HouseHp = Math.Min(HouseHp, w.HouseMaxHp);
             w.Storage.Restore(Storage); w.Tools.Tools.Clear(); w.Tools.ResearchedTier = ResearchedTier; w.Tools.Load(Crafting, CraftTier, CraftLeft);
             foreach (var t in Tools) w.Tools.Tools.Add(new Tool { Kind = t.Kind, Tier = t.Tier });
+            for (int i = 0; i < ItemStock.Length && i < w.ItemStock.Length; i++) w.ItemStock[i] = ItemStock[i]; // eski kayıtta boştur
             w.Heroes.Clear();
             foreach (var h in Heroes)
             {
                 var x = w.AddHero(h.Kind, w.HouseCenter + new Vec2(c.Map.HouseHalf + 0.5f, 0));
-                x.Id = h.Id; x.Hp = Math.Min(h.Hp, x.MaxHp); x.Injured = h.Injured; x.DamageLevel = h.DamageLevel; x.RateLevel = h.RateLevel; x.RoofSlot = h.RoofSlot; x.LastJob = h.LastJob;
+                x.Id = h.Id; x.HpLevel = h.HpLevel; x.BagLevel = h.BagLevel; x.Item = h.Item; x.MaxHp = w.MaxHpOf(x); x.Hp = Math.Min(h.Hp, x.MaxHp); x.Ammo = w.Weapon(x).Magazine; x.Injured = h.Injured; x.DamageLevel = h.DamageLevel; x.RateLevel = h.RateLevel; x.RoofSlot = h.RoofSlot; x.LastJob = h.LastJob;
             }
             w.NextHeroId = NextHeroId;
             foreach (var s in Structures)

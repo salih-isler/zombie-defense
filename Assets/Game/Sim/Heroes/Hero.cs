@@ -21,7 +21,9 @@ namespace ZombieDefense.Sim
         public int Ammo;
         /// <summary>Bugün yaralı: çalışamaz (tek kahramansa yarı hızda çalışır).</summary>
         public bool Injured;
-        public int DamageLevel, RateLevel;
+        public int DamageLevel, RateLevel, HpLevel, BagLevel;
+        /// <summary>Verilen silah; None ise kendi silahını kullanır.</summary>
+        public ItemKind Item;
         public int RoofSlot = -1;
         public int PriorityTarget;
         internal readonly List<Vec2> Path = new List<Vec2>(64);

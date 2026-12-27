@@ -77,8 +77,9 @@ namespace ZombieDefense.Editor
         /// <summary>Bilgisayarda ekran görüntüsü denemesi için hızlı derleme: -otomatik klasör ile çalıştırılır.</summary>
         public static void BuildDesktop()
         {
+            var args = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(args, "-cikti"); // başka yere derlemek için
             ProjectSetup.Run(); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Oyun.unity" }, locationPathName = "Build/Masaustu/Zombi.exe", target = BuildTarget.StandaloneWindows64 });
+            var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { "Assets/Scenes/Oyun.unity" }, locationPathName = i >= 0 && i + 1 < args.Length ? args[i + 1] : "Build/Masaustu/Zombi.exe", target = BuildTarget.StandaloneWindows64 });
             if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) throw new BuildFailedException($"Masaüstü derlemesi başarısız: {r.summary.totalErrors} hata");
         }
 

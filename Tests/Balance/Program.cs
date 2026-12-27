@@ -59,8 +59,8 @@ static class Program
         // Altını en ucuz silah seviyesine harcar.
         while (true)
         {
-            var best = w.Heroes.SelectMany(h => new[] { (h.Id, d: true, cost: w.WeaponCost(h.DamageLevel)), (h.Id, d: false, cost: w.WeaponCost(h.RateLevel)) }).Where(x => x.cost > 0).OrderBy(x => x.cost).First();
-            if (w.UpgradeWeapon(best.Id, best.d) != BuildResult.Ok) break;
+            var best = w.Heroes.SelectMany(h => new[] { (h.Id, d: HeroUpgrade.Damage, cost: w.UpgradeCost(h, HeroUpgrade.Damage)), (h.Id, d: HeroUpgrade.Rate, cost: w.UpgradeCost(h, HeroUpgrade.Rate)) }).Where(x => x.cost > 0).OrderBy(x => x.cost).First();
+            if (w.UpgradeHero(best.Id, best.d) != BuildResult.Ok) break;
         }
         while (w.HouseHp < w.HouseMaxHp && w.Storage[ResourceKind.Wood] > 10 && w.RepairHouse() == BuildResult.Ok) { }
         if (style == "sursuz") return;

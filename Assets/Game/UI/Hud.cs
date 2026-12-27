@@ -10,13 +10,14 @@ namespace ZombieDefense.UI
     public interface IGameActions
     {
         void RepeatJobs(); void SkipDay(); void NextDay(); void SelectHero(int id); void ToggleBuild(); void NextSpeed();
-        void UpgradeWeapon(int hero, bool damage); void UpgradeHouse(); void RepairHouse(); void Craft(ToolKind kind, int tier, Tool upgrade);
+        void UpgradeHero(int hero, HeroUpgrade u); void CraftItem(ItemKind k); void GiveItem(int hero, ItemKind k); void UpgradeHouse(); void RepairHouse(); void Craft(ToolKind kind, int tier, Tool upgrade);
         void PickBuild(WallTier tier); void ConfirmBuild(); void CancelBuild(); void UndoBuild(); void RepairAll(); void UpgradeAll();
         void StructureAction(int id, StructureCommand c); void ToggleStress(); void NewGame();
     }
     public enum StructureCommand { Upgrade, Repair, Gate, Move, Demolish }
 
     /// <summary>Ekran arayüzü. Bütün düğmeler en az 48 dp, çentik boşluğuna uyar.</summary>
+    [DefaultExecutionOrder(100)] // barlar kameranın son yerine göre dizilir
     public sealed class Hud : MonoBehaviour
     {
         private static readonly Color Panel = new Color(0.09f, 0.11f, 0.13f, 0.88f), Accent = new Color(0.95f, 0.72f, 0.2f), Danger = new Color(0.85f, 0.28f, 0.2f), Quiet = new Color(0.24f, 0.28f, 0.32f, 0.95f), Good = new Color(0.3f, 0.62f, 0.34f);
@@ -27,7 +28,7 @@ namespace ZombieDefense.UI
 
         public void Init(UIDocument doc, World w, IGameActions actions)
         {
-            _w = w; _do = actions; _cards.Clear(); _arrows.Clear(); _refreshWindow = null; _root = doc.rootVisualElement; _root.Clear(); _root.pickingMode = PickingMode.Ignore; _safe = Box(_root); _safe.StretchToParentSize(); _safe.pickingMode = PickingMode.Ignore; _lastSafe = default; Build();
+            _w = w; _do = actions; _cards.Clear(); _arrows.Clear(); _refreshWindow = null; _root = doc.rootVisualElement; _root.Clear(); _root.pickingMode = PickingMode.Ignore; _bars.Clear(); _overhead = Box(_root); _overhead.StretchToParentSize(); _overhead.pickingMode = PickingMode.Ignore; _safe = Box(_root); _safe.StretchToParentSize(); _safe.pickingMode = PickingMode.Ignore; _lastSafe = default; Build();
         }
 
         /// <summary>Dokunuş bir arayüz öğesinin üstünde mi?</summary>
@@ -39,10 +40,10 @@ namespace ZombieDefense.UI
         private static VisualElement Box(VisualElement parent) { var e = new VisualElement(); parent.Add(e); return e; }
         private static VisualElement Card(VisualElement parent, Color c, float pad = 10) { var e = Box(parent); e.style.backgroundColor = c; Round(e, 12); e.style.paddingLeft = e.style.paddingRight = pad; e.style.paddingTop = e.style.paddingBottom = pad * 0.6f; return e; }
         private static void Round(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
-        private static Label Text(VisualElement parent, string t, float size = 20, bool bold = false) { var l = new Label(t) { pickingMode = PickingMode.Ignore }; l.style.color = Color.white; l.style.fontSize = size; l.style.marginRight = 6; l.style.whiteSpace = WhiteSpace.Normal; if (bold) l.style.unityFontStyleAndWeight = FontStyle.Bold; parent.Add(l); return l; }
+        private static Label Text(VisualElement parent, string t, float size = 20, bool bold = false) { var l = new Label(t) { pickingMode = PickingMode.Ignore }; l.style.unityTextGenerator = TextGeneratorType.Standard; /* yeni motor açılışta bazen harfleri bozuyor */ l.style.color = Color.white; l.style.fontSize = size; l.style.marginRight = 6; l.style.whiteSpace = WhiteSpace.Normal; if (bold) l.style.unityFontStyleAndWeight = FontStyle.Bold; parent.Add(l); return l; }
         private static Button Btn(VisualElement parent, string t, Color c, Action click)
         {
-            var b = new Button(click) { text = t }; b.style.backgroundColor = c; b.style.color = Color.white; b.style.fontSize = 20; b.style.minHeight = 56; b.style.minWidth = 56; b.style.marginTop = b.style.marginBottom = b.style.marginLeft = b.style.marginRight = 4; b.style.paddingLeft = b.style.paddingRight = 16; b.style.unityFontStyleAndWeight = FontStyle.Bold; b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0; Round(b, 12); parent.Add(b); return b;
+            var b = new Button(click) { text = t }; b.style.unityTextGenerator = TextGeneratorType.Standard; b.style.backgroundColor = c; b.style.color = Color.white; b.style.fontSize = 20; b.style.minHeight = 56; b.style.minWidth = 56; b.style.marginTop = b.style.marginBottom = b.style.marginLeft = b.style.marginRight = 4; b.style.paddingLeft = b.style.paddingRight = 16; b.style.unityFontStyleAndWeight = FontStyle.Bold; b.style.borderTopWidth = b.style.borderBottomWidth = b.style.borderLeftWidth = b.style.borderRightWidth = 0; Round(b, 12); parent.Add(b); return b;
         }
         private static void Show(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
         private static VisualElement Bar(VisualElement parent, float width, float height, Color c) { var back = Box(parent); back.style.width = width; back.style.height = height; back.style.backgroundColor = new Color(0, 0, 0, 0.55f); Round(back, height / 2); var fill = Box(back); fill.style.height = Length.Percent(100); fill.style.backgroundColor = c; Round(fill, height / 2); return fill; }
@@ -56,7 +57,7 @@ namespace ZombieDefense.UI
             _toasts = Box(_safe); _toasts.pickingMode = PickingMode.Ignore; _toasts.style.position = Position.Absolute; _toasts.style.top = 100; _toasts.style.left = 0; _toasts.style.right = 0; _toasts.style.alignItems = Align.Center;
             _heroes = Box(_safe); _heroes.pickingMode = PickingMode.Ignore; _heroes.style.position = Position.Absolute; _heroes.style.left = 0; _heroes.style.bottom = 0; _heroes.style.flexDirection = FlexDirection.Row;
             _side = Box(_safe); _side.pickingMode = PickingMode.Ignore; _side.style.position = Position.Absolute; _side.style.right = 0; _side.style.bottom = 0; _side.style.alignItems = Align.FlexEnd;
-            _speed = Btn(_side, "", Accent, () => _do.NextSpeed()); SetSpeed(1); _skip = Btn(_side, "Günü bitir", Quiet, () => _do.SkipDay()); _repeat = Btn(_side, "Dünkü işler", Quiet, () => _do.RepeatJobs()); _build = Btn(_side, "İnşa", Quiet, () => _do.ToggleBuild());
+            _speed = Btn(_side, "", Accent, () => _do.NextSpeed()); SetSpeed(1); Btn(_side, "Karakterler", Quiet, () => OpenHeroes()); _skip = Btn(_side, "Günü bitir", Quiet, () => _do.SkipDay()); _repeat = Btn(_side, "Dünkü işler", Quiet, () => _do.RepeatJobs()); _build = Btn(_side, "İnşa", Quiet, () => _do.ToggleBuild());
             _buildBar = Card(_safe, Panel); _buildBar.style.position = Position.Absolute; _buildBar.style.bottom = 0; _buildBar.style.left = Length.Percent(12); _buildBar.style.right = Length.Percent(12); _buildText = Text(_buildBar, "", 18); var row = Row(_buildBar);
             Btn(row, "Ahşap", new Color(0.5f, 0.34f, 0.2f), () => _do.PickBuild(WallTier.Wood)); Btn(row, "Taş", new Color(0.45f, 0.45f, 0.48f), () => _do.PickBuild(WallTier.Stone)); Btn(row, "Demir", new Color(0.3f, 0.36f, 0.45f), () => _do.PickBuild(WallTier.Iron)); _confirm = Btn(row, "Onayla", Good, () => _do.ConfirmBuild()); Btn(row, "Vazgeç", Quiet, () => _do.CancelBuild()); Btn(row, "Geri al", Quiet, () => _do.UndoBuild()); Btn(row, "Hepsini onar", Quiet, () => _do.RepairAll()); Btn(row, "Hepsini yükselt", Quiet, () => _do.UpgradeAll()); Btn(row, "Bitti", Accent, () => _do.ToggleBuild()); Show(_buildBar, false);
             foreach (Direction d in Enum.GetValues(typeof(Direction)))
@@ -77,24 +78,91 @@ namespace ZombieDefense.UI
 
         // ---- Pencereler ----
 
-        private void Open(string title, Action<VisualElement> fill, bool closable = true)
+        private ScrollView _body;
+        private void Open(string title, Action<VisualElement> fill, bool closable = true, bool wide = false)
         {
-            void draw() { _window.Clear(); var head = Row(_window); head.style.justifyContent = Justify.SpaceBetween; Text(head, title, 26, true); if (closable) Btn(head, "Kapat", Quiet, CloseWindow); var body = new ScrollView(); _window.Add(body); fill(body); }
+            void draw() { _window.Clear(); var head = Row(_window); head.style.justifyContent = Justify.SpaceBetween; Text(head, title, 26, true); if (closable) Btn(head, "Kapat", Quiet, CloseWindow); _body = new ScrollView(); _window.Add(_body); fill(_body); }
+            _heroPanel = false; _window.style.left = _window.style.right = Length.Percent(wide ? 13 : 22); _window.style.top = Length.Percent(wide ? 6 : 14); _window.style.maxHeight = Length.Percent(wide ? 90 : 80);
             _refreshWindow = draw; draw(); Show(_window, true);
         }
-        public void CloseWindow() { _refreshWindow = null; Show(_window, false); }
-        public void RefreshWindow() => _refreshWindow?.Invoke();
+        public void CloseWindow() { _refreshWindow = null; _heroPanel = false; Show(_window, false); }
+        public void RefreshWindow() { if (_refreshWindow == null) return; var at = _body.scrollOffset; _refreshWindow(); var body = _body; body.schedule.Execute(() => body.scrollOffset = at); }
 
         private static string CostText(Cost c) { var s = ""; if (c.Wood > 0) s += c.Wood + " odun  "; if (c.Stone > 0) s += c.Stone + " taş  "; if (c.Iron > 0) s += c.Iron + " demir  "; if (c.Gold > 0) s += c.Gold + " altın"; return s.Trim(); }
         private void Buy(VisualElement p, string label, Cost cost, Action act) { var row = Row(p); row.style.justifyContent = Justify.SpaceBetween; Text(row, label, 19); bool ok = _w.CanPay(cost); var b = Btn(row, CostText(cost), ok ? Good : Quiet, () => { act(); RefreshWindow(); }); b.SetEnabled(ok); }
 
-        public void OpenHero(Hero h) => Open(_w.Config.Hero(h.Kind).Name, b =>
+        // ---- Karakter paneli ----
+
+        private bool _heroPanel; private int _panelHero, _panelHash;
+        /// <summary>Solda sahip olunan karakterler, sağda seçilenin geliştirmeleri ve silahı.</summary>
+        public void OpenHeroes(int id = 0)
         {
-            float dmg = _w.ShotDamage(h) * _w.Config.Hero(h.Kind).Pellets, rate = _w.Config.Hero(h.Kind).Rate * (1 + _w.Config.WeaponUpgrades.RateStep * h.RateLevel), step = _w.Config.WeaponUpgrades.DamageStep;
-            int cd = _w.WeaponCost(h.DamageLevel), cr = _w.WeaponCost(h.RateLevel); Text(b, $"Can {h.Hp:0}/{h.MaxHp:0}{(h.Injured ? ", yaralı" : "")}", 18);
-            if (cd > 0) Buy(b, $"Hasar {h.DamageLevel}. seviye: {dmg:0.0} → {dmg / (1 + step * h.DamageLevel) * (1 + step * (h.DamageLevel + 1)):0.0}", new Cost(0, 0, 0, cd), () => _do.UpgradeWeapon(h.Id, true)); else Text(b, "Hasar: en üst seviye");
-            if (cr > 0) Buy(b, $"Atış hızı {h.RateLevel}. seviye: {rate:0.00} → {rate + _w.Config.Hero(h.Kind).Rate * _w.Config.WeaponUpgrades.RateStep:0.00}", new Cost(0, 0, 0, cr), () => _do.UpgradeWeapon(h.Id, false)); else Text(b, "Atış hızı: en üst seviye");
-        });
+            if (id == 0) id = Selected; if (_w.FindHero(id) != null) _panelHero = id; if (_w.FindHero(_panelHero) == null) _panelHero = _w.Heroes[0].Id;
+            Open("Karakterler", b =>
+            {
+                _panelHash = PanelHash(); var h = _w.FindHero(_panelHero); var row = Row(b); row.style.flexWrap = Wrap.NoWrap; row.style.alignItems = Align.FlexStart;
+                var list = Box(row); list.style.width = 210; list.style.flexShrink = 0; list.style.marginRight = 18;
+                foreach (var x in _w.Heroes)
+                {
+                    int hero = x.Id; var card = Btn(list, "", x == h ? new Color(0.5f, 0.4f, 0.12f) : Quiet, () => { _panelHero = hero; RefreshWindow(); }); card.style.alignItems = Align.FlexStart; card.style.paddingTop = card.style.paddingBottom = 8;
+                    Text(card, _w.Config.Hero(x.Kind).Name, 20, true); Text(card, WeaponName(x), 15); Text(card, x.Injured ? "Yaralı" : StateText(x), 15);
+                }
+                var main = Box(row); main.style.flexGrow = 1; main.style.flexShrink = 1; HeroDetails(main, h);
+            }, true, true);
+            _heroPanel = true;
+        }
+        private int PanelHash() { int x = _w.Heroes.Count * 31 + (int)_w.Cycle.Phase; foreach (var h in _w.Heroes) x = HashCode.Combine(x, h.State, h.Injured, (int)h.Hp); return HashCode.Combine(x, _w.Wallet.Gold, _w.Storage[ResourceKind.Wood], _w.Storage[ResourceKind.Stone], _w.Storage[ResourceKind.Iron], _w.Level.Level); }
+        private string WeaponName(Hero h) => h.Item == ItemKind.None ? _w.Config.Hero(h.Kind).WeaponName : _w.Config.Item(h.Item).Name;
+
+        private void HeroDetails(VisualElement p, Hero h)
+        {
+            var c = _w.Config; var g = _w.Weapon(h); Text(p, $"{c.Hero(h.Kind).Name}    Can {h.Hp:0}/{h.MaxHp:0}    Çanta {_w.BagSize(h)}    Menzil {g.Range:0} m", 19, true); Text(p, "Geliştirmeler", 17).style.color = Accent;
+            float ds = c.WeaponUpgrades.DamageStep, rs = c.WeaponUpgrades.RateStep, hs = c.HeroUpgrades.HpStep, dmg = g.Damage * g.Pellets, hp = c.Hero(h.Kind).Hp;
+            Upgrade(p, h, HeroUpgrade.Damage, "Hasar", l => $"{dmg * (1 + ds * l):0.#}"); Upgrade(p, h, HeroUpgrade.Rate, "Atış hızı", l => $"{g.Rate * (1 + rs * l):0.00}/sn"); Upgrade(p, h, HeroUpgrade.Hp, "Can", l => $"{hp * (1 + hs * l):0}"); Upgrade(p, h, HeroUpgrade.Bag, "Çanta", l => $"{c.Hero(h.Kind).Bag + c.HeroUpgrades.BagStep * l}");
+            bool dark = _w.Cycle.Phase == Phase.Night || _w.Cycle.Phase == Phase.Dusk, canGive = !dark && h.State == HeroState.Home;
+            Text(p, "Eşya" + (dark ? "   (gece değiştirilemez)" : canGive ? "" : "   (vermek için evde olmalı)"), 17).style.color = Accent;
+            var own = Row(p); own.style.justifyContent = Justify.SpaceBetween; Text(own, "Elinde: " + WeaponName(h), 19); if (h.Item != ItemKind.None) Btn(own, "Geri al", Quiet, () => { _do.GiveItem(h.Id, ItemKind.None); RefreshWindow(); }).SetEnabled(canGive);
+            foreach (var item in c.Items)
+            {
+                var k = item.Kind; int stock = _w.ItemStock[(int)k]; var row = Row(p); row.style.justifyContent = Justify.SpaceBetween; row.style.flexWrap = Wrap.NoWrap; Text(row, $"{item.Name}: {item.Damage * item.Pellets:0} hasar, {item.Rate:0.0}/sn, {item.Range:0} m.  Depoda {stock}", 19).style.flexShrink = 1;
+                var act = Row(row); act.style.flexWrap = Wrap.NoWrap; act.style.flexShrink = 0; if (stock > 0 && h.Item != k) Btn(act, "Ver", Accent, () => { _do.GiveItem(h.Id, k); RefreshWindow(); }).SetEnabled(canGive);
+                bool open = _w.Level.Level >= item.PlayerLevel, ok = open && !dark && _w.CanPay(item.Cost); Btn(act, open ? "Üret: " + CostText(item.Cost) : $"{item.PlayerLevel}. seviyede açılır", ok ? Good : Quiet, () => { _do.CraftItem(k); RefreshWindow(); }).SetEnabled(ok);
+            }
+        }
+        private void Upgrade(VisualElement p, Hero h, HeroUpgrade u, string name, Func<int, string> value)
+        {
+            int l = World.UpgradeLevel(h, u), max = _w.MaxUpgradeLevel(u), cost = _w.UpgradeCost(h, u); string label = $"{name}  {l}/{max}:  {value(l)}"; if (cost > 0) Buy(p, label + " → " + value(l + 1), new Cost(0, 0, 0, cost), () => _do.UpgradeHero(h.Id, u)); else Text(p, label + "  (en üst)", 19);
+        }
+
+        // ---- Baş üstü barlar ----
+
+        private sealed class HeroBars { public VisualElement Root, Hp, Bag; public VisualElement HpFill, BagFill; }
+        private readonly Dictionary<int, HeroBars> _bars = new Dictionary<int, HeroBars>(); private VisualElement _overhead; private Camera _cam;
+        /// <summary>Kahramanın baş üstü noktası; GameRunner verir.</summary>
+        public Func<int, Vector3?> HeadOf = _ => null;
+        public (bool bag, bool hp) BarsShown(int hero) => _bars.TryGetValue(hero, out var b) && b.Root.style.display == DisplayStyle.Flex ? (b.Bag.style.display == DisplayStyle.Flex, b.Hp.style.display == DisplayStyle.Flex) : (false, false);
+
+        private HeroBars MakeBars()
+        {
+            var b = new HeroBars { Root = Box(_overhead) }; b.Root.style.position = Position.Absolute; b.Root.style.left = b.Root.style.top = 0; b.Root.style.width = 92; b.Root.style.height = 32; b.Root.style.justifyContent = Justify.FlexEnd; // alttan dizilir: can üstte, çanta altta
+            b.HpFill = Bar(b.Root, 92, 13, Danger); b.Hp = b.HpFill.parent; b.BagFill = Bar(b.Root, 92, 13, new Color(0.35f, 0.85f, 0.35f)); b.Bag = b.BagFill.parent; b.Hp.style.marginBottom = b.Bag.style.marginBottom = 2;
+            foreach (var e in new[] { b.Root, b.Hp, b.HpFill, b.Bag, b.BagFill }) e.pickingMode = PickingMode.Ignore; foreach (var e in new[] { b.Hp, b.Bag }) { e.style.paddingLeft = e.style.paddingRight = e.style.paddingTop = e.style.paddingBottom = 2; e.style.backgroundColor = new Color(0, 0, 0, 0.75f); }
+            return b;
+        }
+
+        /// <summary>Çanta barı yalnız çantada yük varken, can barı yalnız can eksikken görünür.</summary>
+        private void LateUpdate()
+        {
+            if (_cam == null || _root?.panel == null) return;
+            foreach (var h in _w.Heroes)
+            {
+                float bag = _w.BagFill(h), hp = Mathf.Clamp01(h.Hp / h.MaxHp); bool hurt = h.Hp < h.MaxHp - 0.01f; Vector3? at = bag > 0 || hurt ? HeadOf(h.Id) : null;
+                if (!_bars.TryGetValue(h.Id, out var b)) { if (at == null) continue; _bars[h.Id] = b = MakeBars(); }
+                bool on = at != null && _cam.WorldToViewportPoint(at.Value).z > 0; Show(b.Root, on); if (!on) continue;
+                Show(b.Bag, bag > 0); Show(b.Hp, hurt); b.BagFill.style.width = Length.Percent(bag * 100); b.HpFill.style.width = Length.Percent(hp * 100);
+                var p = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel, at.Value, _cam); b.Root.style.translate = new Translate(p.x - 46, p.y - 32);
+            }
+        }
 
         public void OpenHouse() => Open($"Ev, {_w.HouseLevel}. seviye", b =>
         {
@@ -145,7 +213,7 @@ namespace ZombieDefense.UI
             int hash = HashCode.Combine(HashCode.Combine(c.Phase, left, enemies, c.Night), HashCode.Combine(_w.Wallet.Gold, _w.Storage[ResourceKind.Wood], _w.Storage[ResourceKind.Stone], _w.Storage[ResourceKind.Iron], _w.Storage[ResourceKind.Food]), _w.Level.Xp, (int)_w.HouseHp, _w.HouseLevel, PerfText); if (hash != _hash) { _hash = hash; Texts(c, left, enemies); }
             _goldPulse = Mathf.MoveTowards(_goldPulse, 0, Time.unscaledDeltaTime * 5f); float g = 1f + _goldPulse * 0.18f; _gold.style.scale = new Scale(new Vector3(g, g, 1));
             Show(_side, !building); Show(_heroes, !building); Show(_skip, c.Phase == Phase.Day); Show(_repeat, c.Phase == Phase.Day); Show(_build, c.Phase == Phase.Day);
-            Cards(); Arrows(cam);
+            _cam = cam; Cards(); Arrows(cam); if (_heroPanel && _panelHash != PanelHash()) RefreshWindow();
         }
         private int _hash;
 
@@ -160,7 +228,7 @@ namespace ZombieDefense.UI
         private string StateText(Hero h)
         {
             if (h.State == HeroState.Down) return "Yerde"; if (h.Injured && h.State == HeroState.Home) return "Yaralı";
-            switch (h.State) { case HeroState.Home: return "Evde"; case HeroState.OnRoof: return "Nöbette"; case HeroState.ByFire: return "Ateş başında"; case HeroState.Exploring: return "Keşifte"; case HeroState.Returning: case HeroState.Unloading: return "Dönüyor"; case HeroState.Gathering: return h.Cargo > 0 ? $"Topluyor {h.Cargo}/{_w.Config.Node(h.Job.Node).Load}" : "Topluyor"; default: return "Yolda"; }
+            switch (h.State) { case HeroState.Home: return "Evde"; case HeroState.OnRoof: return "Nöbette"; case HeroState.ByFire: return "Ateş başında"; case HeroState.Exploring: return "Keşifte"; case HeroState.Returning: case HeroState.Unloading: return "Dönüyor"; case HeroState.Gathering: return h.Cargo > 0 ? $"Topluyor {h.Cargo}/{_w.BagCapacity(h, h.CargoKind)}" : "Topluyor"; default: return "Yolda"; }
         }
         private void Cards()
         {

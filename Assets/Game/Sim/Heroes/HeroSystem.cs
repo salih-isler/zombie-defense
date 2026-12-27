@@ -152,16 +152,16 @@ namespace ZombieDefense.Sim
         {
             var n = _w.FindNode(h.Job.NodeId);
             if (n == null || n.Empty) { NextNodeOrHome(h); return; }
-            var cfg = _c.Node(n.Kind);
+            var cfg = _c.Node(n.Kind); int room = _w.BagCapacity(h, n.Kind);
             float speed = WorkFactor(h) * (1f + _c.HeroRules.SkillStep * (_c.Hero(h.Kind).GatherSkill - 3)) * (h.Tool != null ? _c.Tools[h.Tool.Tier].Speed : 1f);
             h.Timer += dt * speed;
-            while (h.Timer >= cfg.Seconds && h.Cargo < cfg.Load && !n.Empty)
+            while (h.Timer >= cfg.Seconds && h.Cargo < room && !n.Empty)
             {
                 h.Timer -= cfg.Seconds; h.CargoKind = n.Kind; h.Cargo++;
                 if (!n.Infinite) { n.Amount--; if (n.Empty) _w.Events.Add(EventType.NodeDepleted, n.Id, (int)n.Kind, 0, n.Pos); }
                 _w.Events.Add(EventType.ResourceGathered, h.Id, n.Id, 1, n.Pos);
             }
-            if (h.Cargo >= cfg.Load) StartReturn(h);
+            if (h.Cargo >= room) StartReturn(h);
             else if (n.Empty) NextNodeOrHome(h);
         }
 
@@ -205,7 +205,7 @@ namespace ZombieDefense.Sim
             h.State = HeroState.OnRoof;
             if (h.RoofSlot < 0 || SlotTaken(h.RoofSlot, h)) { h.RoofSlot = 0; while (SlotTaken(h.RoofSlot, h)) h.RoofSlot++; }
             h.Pos = h.Prev = _w.RoofPosition(h.RoofSlot);
-            h.Ammo = _c.Hero(h.Kind).Magazine; h.ReloadLeft = 0;
+            h.Ammo = _w.Weapon(h).Magazine; h.ReloadLeft = 0;
         }
 
         private bool SlotTaken(int slot, Hero me) { foreach (var o in _w.Heroes) if (o != me && o.RoofSlot == slot) return true; return false; }
@@ -223,7 +223,7 @@ namespace ZombieDefense.Sim
 
         private void Shoot(Hero h, float dt)
         {
-            var c = _c.Hero(h.Kind);
+            var c = _w.Weapon(h);
             if (h.ShotTimer > 0) h.ShotTimer -= dt;
             if (h.ReloadLeft > 0) { h.ReloadLeft -= dt; if (h.ReloadLeft <= 0) h.Ammo = c.Magazine; else return; }
             if (h.ShotTimer > 0 || _w.Zombies.Count == 0) return;
