@@ -16,6 +16,7 @@ namespace ZombieDefense.View
         public ZombieRenderer(Material material) { _batch = new InstancedBatch(MeshFactory.Zombie(), material); }
         public void Clear() { _nextCorpse = _corpseCount = 0; }
 
+        public bool FlashEnabled = true;
         public void OnDeath(in GameEvent e)
         {
             float r = Mathf.Repeat(e.A * 0.618f, 1f);
@@ -34,7 +35,7 @@ namespace ZombieDefense.View
                 bool stunned = z.Stun[i] > 0; float moving = z.Attacking[i] || stunned ? 0.15f : 1f;
                 float hit = z.Attacking[i] ? Mathf.Clamp01(1f - z.AttackTimer[i] * 1.5f) + 0.2f : 0f;
                 var m = Matrix4x4.TRS(pos, Quaternion.Euler(stunned ? -12f : 6f, yaw, 0), new Vector3(size, size, size));
-                _batch.Add(m, Tints[kind] * (0.85f + r * 0.3f), new Vector4(z.Anim[i] * 4f, moving, hit, z.Flash[i] > 0 ? 0.7f : 0f));
+                _batch.Add(m, Tints[kind] * (0.85f + r * 0.3f), new Vector4(z.Anim[i] * 4f, moving, hit, FlashEnabled && z.Flash[i] > 0 ? 0.7f : 0f));
             }
             for (int i = 0; i < _corpseCount; i++)
             {

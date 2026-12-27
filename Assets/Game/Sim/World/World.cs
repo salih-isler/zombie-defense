@@ -45,12 +45,14 @@ namespace ZombieDefense.Sim
         public bool TimeStopped => Paused || Builder.IsOpen;
         internal int NextHeroId = 1;
 
-        public World(GameConfig config, ulong seed, int zombieCapacity = 1000)
+        public readonly Difficulty Difficulty; private readonly float _zombieDamage;
+
+        public World(GameConfig config, ulong seed, int zombieCapacity = 1000, Difficulty difficulty = Difficulty.Normal)
         {
-            Config = config; Rng = new Rng(seed);
+            Config = config; Rng = new Rng(seed); Difficulty = difficulty; var level = config.DifficultyOf(difficulty); _zombieDamage = level.ZombieDamage;
             Grid = new BuildGrid(config.Map); Paths = new PathFinder(Grid, config.Map); Flow = new FlowField(Grid, config.Build.PathCostPerHp);
             Zombies = new ZombieStore(zombieCapacity); ZGrid = new SpatialGrid(config.Map.Width, config.Map.Height, zombieCapacity);
-            Waves = new WaveSpawner(config, Rng); Level = new PlayerLevel(config); Tools = new ToolRack(this);
+            Waves = new WaveSpawner(config, Rng) { HpScale = level.ZombieHp }; Level = new PlayerLevel(config); Tools = new ToolRack(this);
             Resources = new ResourceMap(config, Rng); Fog = new FogOfWar(config.Map); HeroSystem = new HeroSystem(this); Builder = new Builder(this);
             Storage.Capacity = config.HouseLevels[0].Storage; HouseHp = HouseMaxHp;
             Tools.Tools.Add(new Tool { Kind = ToolKind.Axe }); Tools.Tools.Add(new Tool { Kind = ToolKind.Pickaxe });
@@ -59,6 +61,7 @@ namespace ZombieDefense.Sim
                 var spot = s.Spots[Rng.Range(0, s.Spots.Length)]; // tür kapalı olsa da çekilir; dizilim kararlı kalır
                 if (s.Enabled) Survivors.Add(new Survivor { Hero = s.Hero, FromDay = s.FromDay, Pos = new Vec2(spot[0], spot[1]) });
             }
+            Refund(level.Start); Storage.Add(ResourceKind.Food, level.StartFood);
             AddHero(HeroKind.Pistol, HouseCenter + new Vec2(config.Map.HouseHalf + 0.5f, 0));
             Flow.Update();
         }
@@ -111,14 +114,6 @@ namespace ZombieDefense.Sim
         public void Recall(int heroId) { var h = FindHero(heroId); if (h != null) HeroSystem.Recall(h); }
         /// <summary>Hava kararınca kendiliğinden çalışır; oyuncunun çağırması gerekmez.</summary>
         public void RecallAll() { foreach (var h in Heroes) HeroSystem.Recall(h); }
-
-        /// <summary>"Dünkü işler": boştaki herkes son toplama işine döner. Yollanan sayısını verir.</summary>
-        public int RepeatJobs()
-        {
-            int n = 0;
-            foreach (var h in Heroes) if (h.State == HeroState.Home && h.LastJob.Kind == JobKind.Gather && HeroSystem.Assign(h, h.LastJob) == AssignResult.Ok) n++;
-            return n;
-        }
 
         public bool SetPriority(int heroId, int zombieId)
         {
@@ -365,7 +360,7 @@ namespace ZombieDefense.Sim
                 foreach (var h in Heroes) { if (!h.Outside) continue; float d = Vec2.DistanceSq(h.Pos, p); if (d < best) { best = d; prey = h; } }
                 if (prey != null)
                 {
-                    if (best <= ZombieReach * ZombieReach) { Attack(i, cfg, prey.Pos); if (z.AttackTimer[i] == cfg.AttackInterval) HurtHero(prey, cfg.Damage * z.Mult[i]); Slide(i, z.PushX[i], z.PushY[i]); continue; }
+                    if (best <= ZombieReach * ZombieReach) { Attack(i, cfg, prey.Pos); if (z.AttackTimer[i] == cfg.AttackInterval) HurtHero(prey, cfg.Damage * _zombieDamage * z.Mult[i]); Slide(i, z.PushX[i], z.PushY[i]); continue; }
                     dir = (prey.Pos - p).Normalized; chasing = Grid.At(p + dir) == BuildGrid.Free; // arada sur varsa sürüyle gider
                 }
                 if (!chasing)
@@ -373,7 +368,7 @@ namespace ZombieDefense.Sim
                     if (DistanceToHouse(p) <= ZombieReach)
                     {
                         Attack(i, cfg, HouseCenter);
-                        if (z.AttackTimer[i] == cfg.AttackInterval) { float d = cfg.Damage * z.Mult[i]; HouseHp -= d; Events.Add(EventType.HouseDamaged, z.Id[i], 0, d, p); }
+                        if (z.AttackTimer[i] == cfg.AttackInterval) { float d = cfg.Damage * _zombieDamage * z.Mult[i]; HouseHp -= d; Events.Add(EventType.HouseDamaged, z.Id[i], 0, d, p); }
                         Slide(i, z.PushX[i], z.PushY[i]); continue;
                     }
                     int cx = (int)p.X, cy = (int)p.Y;
@@ -384,7 +379,7 @@ namespace ZombieDefense.Sim
                         if (id > 0)
                         {
                             var s = Grid.Find(id)!; Attack(i, cfg, s.Center);
-                            if (z.AttackTimer[i] == cfg.AttackInterval) HurtStructure(s, cfg.Damage * z.Mult[i]);
+                            if (z.AttackTimer[i] == cfg.AttackInterval) HurtStructure(s, cfg.Damage * _zombieDamage * z.Mult[i]);
                             Slide(i, z.PushX[i], z.PushY[i]); continue;
                         }
                         // Birkaç kare ileriye bakmak, kare kare zikzakı yumuşatır.

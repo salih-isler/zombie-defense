@@ -29,19 +29,21 @@ namespace ZombieDefense.View
         public void Stop() => _velocity = Vector3.zero;
         public Vector3 FocusPoint => _focus; public float ZoomDistance => _zoom;
         public void Zoom(float factor) => _zoom = Mathf.Clamp(_zoom * factor, MinDistance, MaxDistance);
-        public void Shake(float amount) { if (ShakeEnabled) _shake = Mathf.Min(0.35f, _shake + amount); }
+        /// <summary>0-1 arası şiddet. Karesi alınır: küçük vuruşlar belli belirsiz, büyükler güçlüdür. Üst üste gelenler birikmez.</summary>
+        public void Shake(float amount) { if (ShakeEnabled) _shake = Mathf.Max(_shake, Mathf.Clamp01(amount)); }
+        public float ShakeLeft => _shake;
 
         private void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;
             if (!_dragging) { _focus = Clamp(_focus + _velocity * dt); _velocity *= Mathf.Exp(-6f * dt); }
             _dragging = false;
-            _distance = Mathf.Lerp(_distance, _zoom, 1f - Mathf.Exp(-12f * dt)); _pitch = Mathf.Lerp(_pitch, TopView ? 68f : Pitch, 1f - Mathf.Exp(-6f * dt)); _shake *= Mathf.Exp(-14f * dt); Apply();
+            _distance = Mathf.Lerp(_distance, _zoom, 1f - Mathf.Exp(-12f * dt)); _pitch = Mathf.Lerp(_pitch, TopView ? 68f : Pitch, 1f - Mathf.Exp(-6f * dt)); _shake = ShakeEnabled ? Mathf.MoveTowards(_shake, 0, 1.2f * dt) : 0; Apply();
         }
         private Vector3 Clamp(Vector3 p) => new Vector3(Mathf.Clamp(p.x, 8, MapSize.x - 8), 0, Mathf.Clamp(p.z, 6, MapSize.y - 8));
         private void Apply()
         {
-            var rot = Quaternion.Euler(_pitch, 0, 0); var jitter = _shake > 0.002f ? Random.insideUnitSphere * _shake : Vector3.zero;
+            var rot = Quaternion.Euler(_pitch, 0, 0); float t = Time.unscaledTime * 22f, k = _shake * _shake * 0.9f; var jitter = k > 0 ? new Vector3(Mathf.PerlinNoise(t, 0.5f) - 0.5f, Mathf.PerlinNoise(t, 7.5f) - 0.5f, Mathf.PerlinNoise(t, 15.5f) - 0.5f) * k : Vector3.zero;
             Camera.transform.SetPositionAndRotation(_focus - rot * Vector3.forward * _distance + jitter, rot);
         }
     }

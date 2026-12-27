@@ -165,7 +165,9 @@ namespace ZombieDefense.View
         /// <summary>Kaynağın görünen boyu, 0-1.</summary>
         public float NodeSize(int node) => _nodes[node].Size;
         public void OnGather(int node) { if (node < _nodes.Count) _nodes[node].Shake = 1f; }
-        public void OnHouseHit() => _houseFlash = 1f;
+        private float _nextFlash; public bool FlashEnabled = true;
+        /// <summary>Ev saniyede en çok 3 kez parlar; hızlı yanıp sönme rahatsız eder.</summary>
+        public void OnHouseHit() { if (!FlashEnabled || Time.unscaledTime < _nextFlash) return; _nextFlash = Time.unscaledTime + 0.35f; _houseFlash = 1f; }
 
         public void Tick(float dt)
         {

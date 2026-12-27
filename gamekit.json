@@ -1,0 +1,3 @@
+{
+  "modules": ["genre-tower-defense", "2d-ai-pathing", "2d-camera", "2d-audio"]
+}

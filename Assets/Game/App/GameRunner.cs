@@ -23,15 +23,18 @@ namespace ZombieDefense.App
             var json = Resources.Load<TextAsset>("balance"); _config = GameConfig.Parse(json.text);
             _quality = gameObject.AddComponent<QualityScaler>(); _perf = gameObject.AddComponent<PerfLog>(); _input = gameObject.AddComponent<TouchInput>(); _hud = gameObject.AddComponent<Hud>(); _view = new GameObject("Görüntü").AddComponent<WorldView>();
             _fx = new EffectsPool(Assets.Crowd) { CoinArrived = () => _hud.PulseGold() }; _zombies = new ZombieRenderer(Assets.Crowd);
-            _input.Blocked = p => _hud.IsOver(p) || _hud.WindowOpen; _input.Tap += OnTap; _input.DragStart += p => _build?.DragStart(p); _input.Drag += (a, b) => { if (_build == null || !_build.Drag(b)) Rig.Drag(a, b); }; _input.DragEnd += _ => _build?.DragEnd(); _input.Down += () => Rig.Stop(); _input.Pan += (a, b) => Rig.Drag(a, b); _input.Pinch += f => Rig.Zoom(f);
+            _input.Blocked = p => _hud.IsOver(p) || _hud.WindowOpen || _hud.MenuOpen; _input.Tap += OnTap; _input.DragStart += p => _build?.DragStart(p); _input.Drag += (a, b) => { if (_build == null || !_build.Drag(b)) Rig.Drag(a, b); }; _input.DragEnd += _ => _build?.DragEnd(); _input.Down += () => Rig.Stop(); _input.Pan += (a, b) => Rig.Drag(a, b); _input.Pinch += f => Rig.Zoom(f);
             _hud.HeadOf = id => _heroViews.TryGetValue(id, out var v) ? v.BarAnchor : (Vector3?)null;
             _quality.Changed += ApplyQuality;
+            _settings = new GameSettings(System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-otomatik") < 0); ApplySettings();
             if (StartAutopilot()) return;
-            var save = GameStorage.Main.Read(); Use(save != null ? save.Restore(_config) : NewWorld()); if (_w.Cycle.Phase == Phase.Dawn) _hud.OpenDawn();
+            var save = GameStorage.Main.Read(); if (GameStorage.Main.Unreadable) _hud.MenuNotice = save != null ? "Son kayıt okunamadı, bir önceki sabaha dönüldü." : "Kayıtlı oyun okunamadı. Dosyanın bir kopyası saklandı.";
+            Use(save != null ? save.Restore(_config) : NewWorld()); if (_w.Cycle.Phase == Phase.Dawn) _hud.OpenDawn();
+            ShowMenu(save != null);
         }
 
         private bool _autopilot; // deneme oyunu gerçek kaydın üstüne yazmaz
-        private World NewWorld() => new World(_config, (ulong)System.DateTime.UtcNow.Ticks);
+        private World NewWorld(Difficulty d = Difficulty.Normal) => new World(_config, (ulong)System.DateTime.UtcNow.Ticks, 1000, d);
 
         private void Use(World w)
         {
@@ -39,9 +42,14 @@ namespace ZombieDefense.App
             _view.Build(w, Assets); _hud.Init(Document, w, this); _daySpeed = 1; SetSpeed(1); Rig.MapSize = new Vector2(w.Config.Map.Width, w.Config.Map.Height); Rig.Focus(WorldView.V(w.HouseCenter), true); ApplyQuality();
         }
 
+        private GameSettings _settings;
+        private void ApplySettings() { Rig.ShakeEnabled = _settings.Shake; _view.FlashEnabled = _zombies.FlashEnabled = _settings.Flash; }
+        public bool IsOn(Setting s) => s == Setting.Shake ? _settings.Shake : s == Setting.Flash ? _settings.Flash : _settings.Vibrate;
+        public void Toggle(Setting s) { if (s == Setting.Shake) _settings.Shake = !_settings.Shake; else if (s == Setting.Flash) _settings.Flash = !_settings.Flash; else _settings.Vibrate = !_settings.Vibrate; _settings.Save(); ApplySettings(); }
+
         private void ApplyQuality() { _w.Waves.AliveCap = _quality.ZombieCap; _fx.Amount = _quality.EffectScale; if (GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp) urp.renderScale = _quality.RenderScale; }
 
-        private void OnApplicationPause(bool paused) { if (_w != null) _w.Paused = paused; }
+        private void OnApplicationPause(bool paused) { if (_w != null) _w.Paused = paused || _hud.MenuOpen; }
 
         private void Update()
         {
@@ -74,14 +82,14 @@ namespace ZombieDefense.App
                 var e = q[i];
                 switch (e.Type)
                 {
-                    case EventType.ShotFired: if (_heroViews.TryGetValue(e.A, out var hv)) { hv.OnShot(); var hero = _w.FindHero(e.A); if (hero != null && _w.Weapon(hero).ProjectileSpeed <= 0) { _fx.Shot(hv.Muzzle, WorldView.V(e.To, 1f)); Rig.Shake(0.02f); } } break;
+                    case EventType.ShotFired: if (_heroViews.TryGetValue(e.A, out var hv)) { hv.OnShot(); var hero = _w.FindHero(e.A); if (hero != null && _w.Weapon(hero).ProjectileSpeed <= 0) { _fx.Shot(hv.Muzzle, WorldView.V(e.To, 1f)); Rig.Shake(0.15f); } } break;
                     case EventType.ZombieHit: _fx.Burst(WorldView.V(e.To, 1.1f), new Vector3(e.To.X - e.From.X, 0, e.To.Y - e.From.Y).normalized, 3, new Color(0.35f, 0.5f, 0.25f), 4f, 0.12f); break;
                     case EventType.ZombieDied: _zombies.OnDeath(e); _fx.Burst(WorldView.V(e.From, 0.8f), Vector3.up, 6, new Color(0.3f, 0.45f, 0.22f), 3.5f, 0.16f); break;
                     case EventType.CoinDropped: _fx.DropCoin(WorldView.V(e.From), e.A); break;
-                    case EventType.HouseDamaged: _view.OnHouseHit(); Rig.Shake(0.03f); break;
-                    case EventType.HouseDestroyed: Rig.Shake(0.35f); _fx.Burst(WorldView.V(_w.HouseCenter, 2f), Vector3.up, 60, new Color(0.6f, 0.45f, 0.3f), 9f, 0.5f); Buzz(); break;
+                    case EventType.HouseDamaged: _view.OnHouseHit(); Rig.Shake(0.3f); break;
+                    case EventType.HouseDestroyed: Rig.Shake(1f); _fx.Burst(WorldView.V(_w.HouseCenter, 2f), Vector3.up, 60, new Color(0.6f, 0.45f, 0.3f), 9f, 0.5f); Buzz(); break;
                     case EventType.StructureDamaged: _fx.Burst(WorldView.V(e.From, 0.9f), Vector3.up, 2, new Color(0.55f, 0.4f, 0.25f), 3f, 0.14f); break;
-                    case EventType.StructureDestroyed: _fx.Burst(WorldView.V(e.From, 0.8f), Vector3.up, 18, new Color(0.55f, 0.4f, 0.25f), 6f, 0.3f); Rig.Shake(0.12f); break;
+                    case EventType.StructureDestroyed: _fx.Burst(WorldView.V(e.From, 0.8f), Vector3.up, 18, new Color(0.55f, 0.4f, 0.25f), 6f, 0.3f); Rig.Shake(0.5f); break;
                     case EventType.StructuresChanged: _view.RefreshStructures(); break;
                     case EventType.NodeDepleted: if (e.B != (int)NodeKind.Tree) _fx.Burst(WorldView.V(e.From, 0.5f), Vector3.up, 12, e.B == (int)NodeKind.Bush || e.B == (int)NodeKind.FruitTree ? new Color(0.35f, 0.6f, 0.3f) : new Color(0.6f, 0.6f, 0.62f), 2.5f, 0.18f); break;
                     case EventType.StorageFull: _hud.Toast("Depo dolu. Evi büyütürsen daha çok sığar.", true); break;
@@ -117,9 +125,9 @@ namespace ZombieDefense.App
         private string Name(int hero) { var h = _w.FindHero(hero); return h == null ? "" : _config.Hero(h.Kind).Name; }
         private static string Unlocks(int l) => l == 2 ? "Taş aletler ve ikinci adam için yer açıldı." : l == 3 ? "Artık sur kurabilirsin." : "";
         private static string DirectionName(Direction d) => d == Direction.North ? "kuzeyden" : d == Direction.South ? "güneyden" : d == Direction.West ? "arkadan" : "sağdan";
-        private static void Buzz() {
+        private void Buzz() {
 #if UNITY_ANDROID || UNITY_IOS
-            Handheld.Vibrate();
+            if (_settings.Vibrate) Handheld.Vibrate();
 #endif
         }
 
@@ -145,7 +153,6 @@ namespace ZombieDefense.App
         // ---- Arayüz istekleri ----
 
         public void SelectHero(int id) { if (_selected == id) { var h = _w.FindHero(id); if (h != null) _hud.OpenHeroes(id); return; } _selected = id; }
-        public void RepeatJobs() { if (_w.RepeatJobs() == 0) _hud.Toast("Dönülecek iş yok."); }
         public void SkipDay() => _w.SkipToDusk();
         public void SkipNight() => _w.SkipToDawn();
         public void NextDay() { _w.StartDay(); SetSpeed(_daySpeed); }
@@ -178,7 +185,12 @@ namespace ZombieDefense.App
             var b = _w.Builder; BuildResult r; switch (c) { case StructureCommand.Upgrade: r = b.Upgrade(id); break; case StructureCommand.Repair: r = b.Repair(id); break; case StructureCommand.Gate: r = b.ToggleGate(id); break; case StructureCommand.Demolish: r = b.Demolish(id); break; default: _build?.StartMove(id); return; }
             if (r != BuildResult.Ok) _hud.Toast(BuildController.Explain(r), true); Events();
         }
-        public void NewGame() { GameStorage.Main.Delete(); _stress = false; _perf.StopRecording(); Use(NewWorld()); }
+        public void NewGame(Difficulty d) { if (!_autopilot) GameStorage.Main.Delete(); _stress = false; _perf.StopRecording(); Use(NewWorld(d)); }
+        public void OpenMenu() => ShowMenu(true);
+        public void Resume() => _w.Paused = false;
+        public void Quit() => Application.Quit();
+        /// <summary>Menü açıkken oyun durur.</summary>
+        private void ShowMenu(bool canResume) { _w.Paused = true; _hud.OpenMenu(canResume ? $"{_w.Cycle.Day}. gün, {_config.DifficultyOf(_w.Difficulty).Name.ToLower(new System.Globalization.CultureInfo("tr-TR"))} zorluk" : null); }
 
         // ---- 15 dakikalık ölçüm (Aşama 1) ----
 

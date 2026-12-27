@@ -3,7 +3,7 @@
   "Day": { "DaySeconds": 340, "DuskSeconds": 20, "NightSeconds": 240, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
   "Wave": {
     "BaseCount": 8, "Growth": 1.22,
-    "BloodMoonNights": [5, 15, 25], "BloodMoonCount": 2, "BloodMoonHp": 0.5,
+    "BloodMoonNights": [5, 15, 25], "BloodMoonCount": 2, "BloodMoonHp": 0.5, "ToughAfterNight": 5, "ToughPerNight": 0.15,
     "Assaults": [{ "At": 0.08, "Share": 0.2 }, { "At": 0.36, "Share": 0.3 }, { "At": 0.64, "Share": 0.5 }],
     "SpawnMin": 45, "SpawnMax": 50, "EarlySpawnDistance": 30, "EarlySpawnNights": 3,
     "Directions": [
@@ -21,12 +21,12 @@
     { "Kind": "Armored", "Enabled": false, "FirstNight": 14, "Share": 0.1, "Hp": 160, "Speed": 1.2, "Gold": 4, "Damage": 12, "AttackInterval": 1.5, "Armor": 6 }
   ],
   "Heroes": [
-    { "Kind": "Pistol", "Enabled": true, "Name": "Tabancalı", "WeaponName": "Tabanca", "Bag": 10, "Hp": 100, "Damage": 12, "Rate": 2.5, "Range": 16, "Pellets": 1, "Magazine": 12, "ReloadSeconds": 1.5, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 3, "HuntSkill": 3, "ScienceSkill": 1 },
-    { "Kind": "Sling", "Enabled": true, "Name": "Sapancı", "WeaponName": "Sapan", "Bag": 10, "Hp": 100, "Damage": 8, "Rate": 1.8, "Range": 14, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 24, "StunSeconds": 0.6, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 4, "ScienceSkill": 2 },
-    { "Kind": "Archer", "Enabled": false, "Name": "Okçu", "WeaponName": "Yay", "Bag": 10, "Hp": 100, "Damage": 30, "Rate": 0.8, "Range": 22, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 32, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 5, "ScienceSkill": 2 },
-    { "Kind": "Stone", "Enabled": false, "Name": "Taşçı", "WeaponName": "Taş", "Bag": 14, "Hp": 100, "Damage": 25, "Rate": 0.6, "Range": 10, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 14, "StunSeconds": 0, "SplashRadius": 1.8, "GatherSkill": 5, "HuntSkill": 1, "ScienceSkill": 1 },
-    { "Kind": "Inventor", "Enabled": false, "Name": "Mucit", "WeaponName": "Çivi tabancası", "Bag": 8, "Hp": 80, "Damage": 5, "Rate": 3, "Range": 12, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 1, "HuntSkill": 1, "ScienceSkill": 5 },
-    { "Kind": "Shotgun", "Enabled": false, "Name": "Pompalı", "WeaponName": "Pompalı tüfek", "Bag": 12, "Hp": 130, "Damage": 5, "Rate": 0.9, "Range": 9, "Pellets": 14, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 4, "HuntSkill": 2, "ScienceSkill": 1 }
+    { "Kind": "Pistol", "Enabled": true, "Name": "Kemal", "Role": "Tabancalı", "WeaponName": "Tabanca", "Bag": 10, "Hp": 100, "Damage": 12, "Rate": 2.5, "Range": 16, "Pellets": 1, "Magazine": 12, "ReloadSeconds": 1.5, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 3, "HuntSkill": 3, "ScienceSkill": 1 },
+    { "Kind": "Sling", "Enabled": true, "Name": "Elif", "Role": "Sapancı", "WeaponName": "Sapan", "Bag": 10, "Hp": 100, "Damage": 8, "Rate": 1.8, "Range": 14, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 24, "StunSeconds": 0.6, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 4, "ScienceSkill": 2 },
+    { "Kind": "Archer", "Enabled": false, "Name": "Deniz", "Role": "Okçu", "WeaponName": "Yay", "Bag": 10, "Hp": 100, "Damage": 30, "Rate": 0.8, "Range": 22, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 32, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 2, "HuntSkill": 5, "ScienceSkill": 2 },
+    { "Kind": "Stone", "Enabled": false, "Name": "Hasan", "Role": "Taşçı", "WeaponName": "Taş", "Bag": 14, "Hp": 100, "Damage": 25, "Rate": 0.6, "Range": 10, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 14, "StunSeconds": 0, "SplashRadius": 1.8, "GatherSkill": 5, "HuntSkill": 1, "ScienceSkill": 1 },
+    { "Kind": "Inventor", "Enabled": false, "Name": "Ada", "Role": "Mucit", "WeaponName": "Çivi tabancası", "Bag": 8, "Hp": 80, "Damage": 5, "Rate": 3, "Range": 12, "Pellets": 1, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 1, "HuntSkill": 1, "ScienceSkill": 5 },
+    { "Kind": "Shotgun", "Enabled": false, "Name": "Murat", "Role": "Pompalı", "WeaponName": "Pompalı tüfek", "Bag": 12, "Hp": 130, "Damage": 5, "Rate": 0.9, "Range": 9, "Pellets": 14, "Magazine": 0, "ReloadSeconds": 0, "ProjectileSpeed": 0, "StunSeconds": 0, "SplashRadius": 0, "GatherSkill": 4, "HuntSkill": 2, "ScienceSkill": 1 }
   ],
   "HeroRules": { "Speed": 4, "TurnaroundSeconds": 1.5, "SkillStep": 0.15, "InjuredFactor": 0.5, "ZombieSightRange": 8, "ArmorMinFactor": 0.25, "NoFireRateFactor": 0.85, "FireWood": 6, "FoodPerHero": 2, "HungryHpFactor": 0.5 },
   "Nodes": [
@@ -80,6 +80,11 @@
   ],
   "Items": [
     { "Kind": "Rifle", "Name": "Tüfek", "PlayerLevel": 3, "Cost": { "Wood": 20, "Iron": 25, "Gold": 40 }, "Damage": 34, "Rate": 1.2, "Range": 24, "Pellets": 1, "Magazine": 8, "ReloadSeconds": 2 }
+  ],
+  "Difficulties": [
+    { "Level": "Normal", "Name": "Normal", "Info": "Dengeli oyun. Depo boş başlar.", "ZombieHp": 1, "ZombieDamage": 1, "StartFood": 0 },
+    { "Level": "Easy", "Name": "Kolay", "Info": "Zombiler %25 zayıf. 40 odun, 20 taş ve 10 yiyecekle başlarsın.", "ZombieHp": 0.75, "ZombieDamage": 0.75, "Start": { "Wood": 40, "Stone": 20 }, "StartFood": 10 },
+    { "Level": "Hard", "Name": "Zor", "Info": "Zombiler %30 dayanıklı ve %30 sert vurur. Depo boş başlar.", "ZombieHp": 1.3, "ZombieDamage": 1.3, "StartFood": 0 }
   ],
   "HeroUpgrades": { "HpStep": 0.08, "HpCosts": [10, 17, 29, 49, 84, 142, 241, 410, 698, 1186], "BagStep": 2, "BagCosts": [10, 17, 29, 49, 84] },
   "WeaponUpgrades": { "DamageStep": 0.15, "RateStep": 0.06, "Costs": [8, 14, 23, 39, 67, 114, 193, 328, 558, 949] }

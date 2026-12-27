@@ -30,7 +30,7 @@ Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek küt�
 
 **27 Aralık:** Toplama süreleri oyuncunun isteğiyle yarıya indi, madenler artık tükenir ve her sabah yenilenir. Güncel günlük miktarlar OYUN_PLANI §2.5 tablosundadır.
 
-**Gün uzunluğu:** Gündüz 6 dakika (340 sn + 20 sn alacakaranlık), gece 4 dakika; oyun saati bunu 24 saat gösterir. Toplama süreleri de yarıya indiği için günlük kazanç ilk plandaki düzeydedir. Gece üç saldırıya bölününce robot 13. geceye kadar hiç hasar almadı: **zorluk ayarı bekliyor.** Önceki 10 dakikalık gündüzde: Günlük kazanç aynı kalsın diye `balance.json`'daki toplama süreleri uzatıldı, alet hızları 1 / 1,25 / 1,5 / 1,75 oldu; OYUN_PLANI §2.5'teki saniyeler eskidir, günlük miktarlar geçerlidir. Oyuncu 1x, 2x, 5x, 10x hız seçer; gece 1x başlar.
+**Gün uzunluğu:** Gündüz 6 dakika (340 sn + 20 sn alacakaranlık), gece 4 dakika; oyun saati bunu 24 saat gösterir. Toplama süreleri de yarıya indiği için günlük kazanç ilk plandaki düzeydedir. Gece üç saldırıya bölününce kolaylaşan oyun, 6. geceden sonra gece başına %15 artan zombi canıyla dengelendi (`ToughPerNight`). Önceki 10 dakikalık gündüzde: Günlük kazanç aynı kalsın diye `balance.json`'daki toplama süreleri uzatıldı, alet hızları 1 / 1,25 / 1,5 / 1,75 oldu; OYUN_PLANI §2.5'teki saniyeler eskidir, günlük miktarlar geçerlidir. Oyuncu 1x, 2x, 5x, 10x hız seçer; gece 1x başlar.
 
 **Tek kapı:** Doğu duvarının ortasında (`World.Door`). Herkes oradan girip çıkar, önüne yapı kurulamaz.
 
@@ -223,7 +223,7 @@ Hedef tutmazsa sıra: üçgen sayısı → çözünürlük → simülasyon 20 ad
 | 3.5 | Yiyecek yenilenmesi | |
 | 3.6 | İş animasyonları: kesme, kazma, toplama, taşıma; el IK'sı; ritim farkı | §6.1'deki 8 yumuşaklık kuralı listesi |
 | 3.7 | Dünya tepkisi: ağaç devrilme, yonga, kıvılcım, rüzgâr shader'ı | |
-| 3.8 | Depo ekranı, çoğalan raflar, "Dünkü işler" | |
+| 3.8 | Depo ekranı, çoğalan raflar | |
 | 3.9 | 👤 İzle | **Bitti: kendi çalışıyor, izlemesi keyifli** |
 
 ### Aşama 4: Gece-gündüz (ilk oynanabilir sürüm)

@@ -14,7 +14,7 @@ namespace ZombieDefense.Sim
         public Vec2 Pos, Prev, Facing = new Vec2(1, 0);
         public float Hp, MaxHp;
         public HeroState State = HeroState.Home;
-        public Job Job, LastJob;
+        public Job Job;
         public NodeKind CargoKind; public int Cargo;
         public Tool? Tool;
         public float Timer, ShotTimer, ReloadLeft, RetryPath;

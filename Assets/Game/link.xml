@@ -1,0 +1,4 @@
+<!-- Kayıt ve denge dosyası yansımayla okunur; Android derlemesi bu sınıfları ayıklamasın. -->
+<linker>
+  <assembly fullname="Game.Sim" preserve="all"/>
+</linker>

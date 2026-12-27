@@ -12,6 +12,8 @@ namespace ZombieDefense.Sim
     /// <summary>Karaktere verilebilen eşya. None: kendi silahı.</summary>
     public enum ItemKind { None, Rifle }
     public enum HeroUpgrade { Damage, Rate, Hp, Bag }
+    /// <summary>Normal ilk sırada: zorluğu yazmayan eski kayıtlar Normal açılır.</summary>
+    public enum Difficulty { Normal, Easy, Hard }
     public enum WallTier { Wood, Stone, Iron }
     public enum Direction { East, North, South, West }
 
@@ -46,6 +48,8 @@ namespace ZombieDefense.Sim
         public float BaseCount, Growth;
         public int[] BloodMoonNights = Array.Empty<int>();
         public float BloodMoonCount, BloodMoonHp;
+        /// <summary>Bu geceden sonra zombi canı her gece ToughPerNight kadar artar.</summary>
+        public int ToughAfterNight; public float ToughPerNight;
         public float SpawnMin, SpawnMax, EarlySpawnDistance;
         public int EarlySpawnNights;
         public List<AssaultConfig> Assaults = new List<AssaultConfig>();
@@ -67,12 +71,13 @@ namespace ZombieDefense.Sim
     /// <summary>Karakter ve kendi silahı.</summary>
     public sealed class HeroConfig : WeaponStats
     {
-        public HeroKind Kind; public bool Enabled; public string Name = "", WeaponName = "";
+        public HeroKind Kind; public bool Enabled; /* Name kişinin adı, Role türü */ public string Name = "", Role = "", WeaponName = "";
         public float Hp; public int Bag;
         public int GatherSkill, HuntSkill, ScienceSkill;
     }
     /// <summary>Üretilip karaktere verilen silah.</summary>
     public sealed class ItemConfig : WeaponStats { public ItemKind Kind; public string Name = ""; public Cost Cost; public int PlayerLevel; }
+    public sealed class DifficultyConfig { public Difficulty Level; public string Name = "", Info = ""; public float ZombieHp, ZombieDamage; public Cost Start; public int StartFood; }
     public sealed class HeroUpgradeConfig { public float HpStep; public int BagStep; public int[] HpCosts = Array.Empty<int>(), BagCosts = Array.Empty<int>(); }
     public sealed class HeroRules
     {
@@ -119,6 +124,8 @@ namespace ZombieDefense.Sim
         public List<ItemConfig> Items = new List<ItemConfig>();
         public HeroUpgradeConfig HeroUpgrades = new HeroUpgradeConfig();
 
+        public List<DifficultyConfig> Difficulties = new List<DifficultyConfig>();
+        public DifficultyConfig DifficultyOf(Difficulty d) => Difficulties[(int)d];
         public ItemConfig Item(ItemKind k) => Items[(int)k - 1];
         public ZombieConfig Zombie(ZombieKind k) => Zombies[(int)k];
         public HeroConfig Hero(HeroKind k) => Heroes[(int)k];
@@ -155,6 +162,7 @@ namespace ZombieDefense.Sim
             InOrder(Zombies, z => (int)z.Kind, typeof(ZombieKind), "Zombies");
             InOrder(Heroes, h => (int)h.Kind, typeof(HeroKind), "Heroes");
             InOrder(Nodes, n => (int)n.Kind, typeof(NodeKind), "Nodes");
+            InOrder(Difficulties, d => (int)d.Level, typeof(Difficulty), "Difficulties"); foreach (var d in Difficulties) Check(d.ZombieHp > 0 && d.ZombieDamage > 0, $"Difficulties.{d.Level}: çarpanlar pozitif olmalı");
             InOrder(Walls, w => (int)w.Tier, typeof(WallTier), "Walls");
             foreach (var z in Zombies) Check(z.Hp > 0 && z.Speed > 0 && z.AttackInterval > 0, $"Zombies.{z.Kind}: can, hız ve aralık pozitif olmalı");
             foreach (var h in Heroes) Check(h.Hp > 0 && h.Rate > 0 && h.Range > 0 && h.Pellets > 0 && h.Bag > 0, $"Heroes.{h.Kind}: can, atış hızı, menzil, saçma ve çanta pozitif olmalı");

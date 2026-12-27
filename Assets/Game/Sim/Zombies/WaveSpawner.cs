@@ -13,6 +13,8 @@ namespace ZombieDefense.Sim
         private int _next; private float _time; private float _hpFactor = 1;
         /// <summary>Sahnede aynı anda en çok kaç zombi (telefon seviyesine göre).</summary>
         public int AliveCap = 500;
+        /// <summary>Zorluk çarpanı.</summary>
+        public float HpScale = 1f;
 
         public WaveSpawner(GameConfig c, Rng rng) { _c = c; _rng = rng; }
         public IReadOnlyList<SpawnEntry> Plan => _plan;
@@ -38,10 +40,13 @@ namespace ZombieDefense.Sim
         /// <summary>Sınırın 3 katını aşan geceler birleşir; toplam can, altın ve XP değişmez (D2).</summary>
         public int MergeFor(int night) => Math.Max(1, (int)Math.Ceiling(CountFor(night) / (3.0 * AliveCap)));
 
+        /// <summary>O gecenin zombi canı çarpanı.</summary>
+        public float HpFactor(int night) => (IsBloodMoon(night) ? _c.Wave.BloodMoonHp : 1f) * (1f + _c.Wave.ToughPerNight * Math.Max(0, night - _c.Wave.ToughAfterNight));
+
         public void Begin(int night)
         {
             _plan.Clear(); _next = 0; _time = 0;
-            _hpFactor = IsBloodMoon(night) ? _c.Wave.BloodMoonHp : 1f;
+            _hpFactor = HpFactor(night) * HpScale;
             int total = CountFor(night), merge = MergeFor(night), left = total;
             float window = Math.Min(_c.Day.SpawnMaxSeconds, _c.Day.SpawnBaseSeconds + _c.Day.SpawnPerNightSeconds * (night - 1));
             // Türler kesin sayıyla ayrılır; pay yuvarlaması yürüyene kalır.

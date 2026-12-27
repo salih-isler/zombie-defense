@@ -81,6 +81,12 @@ Telefonda kısa oturum gerekir: bir gün-gece turu 1x hızda **10 dakikadır** v
 
 Oyun her şafakta kaydedilir. Telefon çalarsa veya uygulama arka plana geçerse oyun durur.
 
+**Açılış menüsü:** Devam et, Yeni oyun, Çıkış (yalnız bilgisayarda). Yeni oyunda zorluk seçilir: Kolay (zombi canı ve hasarı 0,75; 40 odun, 20 taş, 10 yiyecekle başlar), Normal, Zor (can ve hasar 1,3). Zorluk kayda yazılır, sonradan değişmez.
+
+**Ayarlar:** Ana menüde ekran sarsıntısı, vuruş parlaması ve titreşim (telefonda) kapatılabilir. Ev saniyede en çok 3 kez parlar. Düğmeler en az 86 birim (360 dp yükseklikte 48 dp).
+
+**Güçlenen zombiler:** 6. geceden itibaren zombilerin canı her gece %15 artar (10. gece 1,75 kat).
+
 ### 2.3 Dokunmatik kontroller
 
 | Hareket | Sonuç |
@@ -88,7 +94,6 @@ Oyun her şafakta kaydedilir. Telefon çalarsa veya uygulama arka plana geçerse
 | Kahramana veya alttaki portresine dokun | Seç |
 | Seçiliyken ağaca, madene, çalıya, hayvana dokun | Oraya yolla, kendi başına topla-taşı döngüsüne girer |
 | Seçiliyken tezgâha dokun | O gün araştırma yapar |
-| "Dünkü işler" butonu | Herkes bir önceki günün işine döner |
 | Seçiliyken sisli yere dokun | Keşfe yolla |
 | Çekiç butonu | İnşa modu (Bölüm 2.6) |
 | Adam seçiliyken eve dokun | O adamı geri çağır (hava kararınca herkes kendiliğinden döner) |
@@ -133,6 +138,8 @@ Her kahramanın üç iş özelliği vardır (5 en iyisi). Doğru adamı doğru i
 4. Ev yıkılırsa o gece kaybedilir ve **aynı gece tekrar denenir**. Yükseltmeler silinmez.
 
 Kalıcı ölümü çıkardım: telefonda uzun süre emek verilen kahramanı kaybeden oyuncu genelde oyunu siler.
+
+**Adlar:** Tabancalı Kemal, Sapancı Elif, Okçu Deniz, Taşçı Hasan, Mucit Ada, Pompalı Murat. Alttaki düğmelerde yalnız ad yazar.
 
 **Karakter paneli:** "Karakterler" düğmesi sahip olunan karakterleri listeler. Her karakterin dört geliştirmesi vardır: hasar, atış hızı, can (+%8) ve çanta (+2, en çok 5 kez). Panelden eşya da verilir: **tüfek** (34 hasar, 1,2 atış/sn, 24 m; 3. seviyede, 20 odun + 25 demir + 40 altın) her karaktere verilebilir ve geri alınabilir. Geliştirmeler karakterde kalır. Eşya yalnız gündüz veya şafakta, karakter evdeyken değişir.
 
@@ -844,7 +851,7 @@ Yayından sonra kararları tahminle değil bu sayılarla veririz:
 | Unity kodunu burada çalıştıramıyorum | Kurallar saf C# ve testli; görüntüyü küçük adımlarla sana denetirim |
 | Dört yön küçük ekranda takip edilemez | Kenar okları, otomatik hedef alma, yönlerin yavaş açılması. Yetmezse arka yön kapatılır |
 | Parmakla inşa zor gelir | Kareye oturma, büyütülmüş hayalet, geri al, oyunun durması; Aşama 0'da ilk denenen şey |
-| Çok fazla sistem oyuncuyu boğar | Günde bir iki yenilik (Bölüm 2.17), "Dünkü işler" butonu, cezasız açlık ve soğuk |
+| Çok fazla sistem oyuncuyu boğar | Günde bir iki yenilik (Bölüm 2.17), cezasız açlık ve soğuk |
 | Proje büyür, bitmez | "İlk sürümde yok" listesi; kule, tuzak ve bosslar Aşama 4 eğlenceli çıkmadan yapılmaz |
 
 ---

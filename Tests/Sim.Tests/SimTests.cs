@@ -247,6 +247,18 @@ public class DayNightTests
         T.Run(w, 260); Assert.Equal(Phase.Night, w.Cycle.Phase); Assert.Equal(5 * 60 + 59, w.ClockMinutes); w.Zombies.Clear(); T.Run(w, 0.1f); Assert.Equal(Phase.Dawn, w.Cycle.Phase);
         var b = T.World(); b.SkipToDusk(); T.To(b, Phase.Night); b.Waves.Stop(); b.SkipToDawn(); T.Run(b, 0.1f); Assert.Equal(Phase.Dawn, b.Cycle.Phase);
     }
+    [Fact] public void DifficultyChangesZombiesAndStart()
+    {
+        float Hp(Difficulty d, out World w) { w = new World(T.Config(), 3, 1000, d); w.SkipToDusk(); T.To(w, Phase.Night); var x = w; T.Run(w, 60, () => x.Zombies.Count > 0); return w.Zombies.Hp[0]; }
+        Assert.Equal(40, Hp(Difficulty.Normal, out _), 2); Assert.Equal(30, Hp(Difficulty.Easy, out _), 2); Assert.Equal(52, Hp(Difficulty.Hard, out var hard), 2);
+        var easy = new World(T.Config(), 3, 1000, Difficulty.Easy); Assert.Equal((40, 20, 10), (easy.Storage[ResourceKind.Wood], easy.Storage[ResourceKind.Stone], easy.Storage[ResourceKind.Food]));
+        hard.Waves.Stop(); hard.Zombies.Clear(); hard.Heroes[0].State = HeroState.Down; hard.Zombies.Add(ZombieKind.Walker, new Vec2(54.9f, 60), 1e6f, 1, 0); T.Run(hard, 5, () => hard.HouseHp < 500); Assert.Equal(493.5f, hard.HouseHp, 2);
+        hard.HouseHp = 0; T.To(hard, Phase.Dawn); Assert.Equal(Difficulty.Hard, SaveGame.FromJson(SaveGame.Capture(hard).ToJson()).Restore(T.Config()).Difficulty);
+    }
+    [Fact] public void ZombiesGetTougherAfterNightFive()
+    {
+        var c = T.Config(); var w = new WaveSpawner(c, new Rng(1)); Assert.Equal(1f, w.HpFactor(1)); Assert.Equal(c.Wave.BloodMoonHp, w.HpFactor(5)); Assert.Equal(1f + c.Wave.ToughPerNight, w.HpFactor(6), 3); for (int n = 6; n < 14; n++) Assert.True(w.HpFactor(n + 1) > w.HpFactor(n));
+    }
     [Fact] public void NightHasThreeAssaults()
     {
         var w = new WaveSpawner(T.Config(), new Rng(1)); w.Begin(10); int n = w.Plan.Count; int[] c = { w.Plan.Count(e => e.Time < 80), w.Plan.Count(e => e.Time >= 80 && e.Time < 150), w.Plan.Count(e => e.Time >= 150) };
@@ -384,6 +396,19 @@ public class SaveTests
         {
             var f = new SaveFile(Path.Combine(dir, "save.json")); Assert.Null(f.Read()); var w = AtDawn(); var s = SaveGame.Capture(w); s.Gold = 1; f.Write(s); s.Gold = 2; f.Write(s); Assert.Equal(2, f.Read()!.Gold);
             File.WriteAllText(Path.Combine(dir, "save.json"), "{\"Gold\": 5"); Assert.Equal(1, f.Read()!.Gold);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+    [Fact] public void UnreadableSavesAreKept()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "zd-" + Guid.NewGuid()), path = Path.Combine(dir, "save.json"); Directory.CreateDirectory(dir);
+        try
+        {
+            var f = new SaveFile(path); var s = SaveGame.Capture(AtDawn()); s.Gold = 1; f.Write(s); s.Gold = 2; f.Write(s); f.Read(); Assert.False(f.Unreadable);
+            s.Version = SaveGame.CurrentVersion + 1; string newer = s.ToJson(); s.Version = SaveGame.CurrentVersion; s.Fog = "*"; string badFog = s.ToJson();
+            foreach (var bad in new[] { newer, "", badFog, "{" }) { File.WriteAllText(path, bad); Assert.Equal(1, f.Read()!.Gold); Assert.True(f.Unreadable); Assert.Equal(bad, File.ReadAllText(f.Kept)); }
+            File.Delete(path + ".bak"); Assert.Null(f.Read()); f.Delete(); Assert.True(File.Exists(f.Kept)); // yeni oyun saklanan kopyayı silmez
+            s.Fog = ""; s.Gold = 3; f.Write(s); File.WriteAllText(path + ".tmp", "{\"Gold"); Assert.Equal(3, f.Read()!.Gold); f.Write(s); Assert.False(f.Unreadable); // yarıda kesilen yazma
         }
         finally { Directory.Delete(dir, true); }
     }

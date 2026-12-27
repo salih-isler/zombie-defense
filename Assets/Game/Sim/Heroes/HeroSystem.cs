@@ -34,7 +34,7 @@ namespace ZombieDefense.Sim
                 if (!TakeTool(h, _c.Node(node.Kind))) { _w.Events.Add(EventType.NoToolAvailable, h.Id, (int)node.Kind); return AssignResult.NoTool; }
                 // Başka kaynağa geçiyorsa elindekini önce eve bırakır.
                 bool carryHome = h.Cargo > 0 && h.CargoKind != node.Kind && ResourceMap.ToResource(h.CargoKind) != ResourceMap.ToResource(node.Kind);
-                if (carryHome) { h.Job = h.LastJob = job; return StartReturn(h) ? AssignResult.Ok : AssignResult.NoPath; }
+                if (carryHome) { h.Job = job; return StartReturn(h) ? AssignResult.Ok : AssignResult.NoPath; }
                 if (!SetPath(h, node.Pos)) return Fail(h);
                 h.State = HeroState.GoToNode;
             }
@@ -47,7 +47,7 @@ namespace ZombieDefense.Sim
                 h.State = HeroState.Exploring;
             }
             else return AssignResult.Invalid;
-            h.Job = h.LastJob = job;
+            h.Job = job;
             return AssignResult.Ok;
         }
 
