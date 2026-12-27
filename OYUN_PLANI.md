@@ -70,13 +70,13 @@ Yeni bir yön açılmadan bir gün önce oyuncu uyarılır, böylece o tarafı g
 
 ### 2.2 Bir günün akışı
 
-Telefonda kısa oturum gerekir: bir gün-gece turu yaklaşık **3,5 dakika**.
+Telefonda kısa oturum gerekir: bir gün-gece turu 1x hızda **10 dakikadır** ve hız tuşuyla kısalır. Ekranın üstünde 24 saatlik oyun saati vardır: gündüz 06:00-20:24 (6 dakika, son 20 saniyesi alacakaranlık), gece 20:24-06:00 (4 dakika).
 
 | Evre | Süre | Ne olur |
 |---|---|---|
-| Gündüz | 600 sn (hız tuşu: 1x, 2x, 5x, 10x) | Etrafı keşfet, kaynak topla, avlan, alet üret, araştır, ev ve silah geliştir |
+| Gündüz | 340 sn (hız tuşu: 1x, 2x, 5x, 10x) | Etrafı keşfet, kaynak topla, avlan, alet üret, araştır, ev ve silah geliştir |
 | Alacakaranlık | 20 sn | Işık turuncuya döner, herkes kendiliğinden eve döner; dönenler ateş başında yer ve ısınır |
-| Gece | 45–90 sn | Zombiler gelir, evdekiler ateş eder |
+| Gece | 240 sn | Zombiler üç saldırıda gelir (%20, %30, %50), evdekiler ateş eder. Hepsi ölünce "Sabaha geç" düğmesi çıkar; zombi kaldıysa sabah olmaz |
 | Şafak | oyuncu geçer | Özet ve isteğe bağlı "2x altın" reklamı |
 
 Oyun her şafakta kaydedilir. Telefon çalarsa veya uygulama arka plana geçerse oyun durur.
@@ -153,10 +153,10 @@ Bir kahramanın bir günde topladığı (yol dahil):
 
 | Alet | Odun | Taş | Demir | Altın |
 |---|---|---|---|---|
-| Kötü | 76 | 43 | yapamaz | 20 |
-| Taş | 92 | 53 | 44 | 23 |
-| Demir | 108 | 62 | 51 | 27 |
-| Çelik | 122 | 70 | 58 | 31 |
+| Kötü | 43 | 24 | yapamaz | 11 |
+| Taş | 52 | 30 | 25 | 13 |
+| Demir | 61 | 35 | 29 | 15 |
+| Çelik | 69 | 40 | 33 | 17 |
 
 **Tükenme:** Bir ağaçta 20 odun, kayada 30 taş, demir madeninde 24 demir, altın madeninde 30 altın vardır. Ağaç bitince devrilip kaybolur; maden, çalı ve meyve ağacı tüketildikçe küçülerek kaybolur. Madenler her sabah, ağaç ve çalı 2, meyve ağacı 3 günde yenilenir.
 

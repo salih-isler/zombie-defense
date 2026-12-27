@@ -53,17 +53,20 @@ namespace ZombieDefense.Sim
             AddKind(ZombieKind.Walker, left, merge);
             // Sıra karıştırılır, yön ve zaman verilir.
             for (int i = _plan.Count - 1; i > 0; i--) { int j = _rng.Range(0, i + 1); (_plan[i], _plan[j]) = (_plan[j], _plan[i]); }
-            var share = SharesFor(night);
+            // Saldırılar gecenin içine yayılır; her birinin sıklığı aynıdır.
+            var share = SharesFor(night); int wave = 0, first = 0; float sum = _c.Wave.Assaults[0].Share; int end = EndOf(sum);
             for (int i = 0; i < _plan.Count; i++)
             {
                 var e = _plan[i]; float r = _rng.NextFloat();
                 e.Dir = r < share.East ? Direction.East : r < share.East + share.North ? Direction.North : r < share.East + share.North + share.South ? Direction.South : (share.West > 0 ? Direction.West : Direction.East);
-                e.Time = _plan.Count <= 1 ? 0 : window * i / (_plan.Count - 1);
+                while (i >= end && wave < _c.Wave.Assaults.Count - 1) { first = end; sum += _c.Wave.Assaults[++wave].Share; end = EndOf(sum); }
+                e.Time = _c.Wave.Assaults[wave].At * _c.Day.NightSeconds + window * (i - first) / _plan.Count;
                 _plan[i] = e;
             }
             _night = night;
         }
         private int _night;
+        private int EndOf(float share) => (int)Math.Round(_plan.Count * Math.Min(1f, share));
 
         private void AddKind(ZombieKind kind, int count, int merge)
         {

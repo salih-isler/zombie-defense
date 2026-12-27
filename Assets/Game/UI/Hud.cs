@@ -9,7 +9,7 @@ namespace ZombieDefense.UI
     /// <summary>Hud'un istekleri; hepsini GameRunner karşılar. Arayüz kuralları doğrudan değiştirmez.</summary>
     public interface IGameActions
     {
-        void RepeatJobs(); void SkipDay(); void NextDay(); void SelectHero(int id); void ToggleBuild(); void NextSpeed();
+        void RepeatJobs(); void SkipDay(); void SkipNight(); void NextDay(); void SelectHero(int id); void ToggleBuild(); void NextSpeed();
         void UpgradeHero(int hero, HeroUpgrade u); void CraftItem(ItemKind k); void GiveItem(int hero, ItemKind k); void UpgradeHouse(); void RepairHouse(); void Craft(ToolKind kind, int tier, Tool upgrade);
         void PickBuild(WallTier tier); void ConfirmBuild(); void CancelBuild(); void UndoBuild(); void RepairAll(); void UpgradeAll();
         void StructureAction(int id, StructureCommand c); void ToggleStress(); void NewGame();
@@ -21,7 +21,7 @@ namespace ZombieDefense.UI
     public sealed class Hud : MonoBehaviour
     {
         private static readonly Color Panel = new Color(0.09f, 0.11f, 0.13f, 0.88f), Accent = new Color(0.95f, 0.72f, 0.2f), Danger = new Color(0.85f, 0.28f, 0.2f), Quiet = new Color(0.24f, 0.28f, 0.32f, 0.95f), Good = new Color(0.3f, 0.62f, 0.34f);
-        private World _w; private IGameActions _do; private VisualElement _root, _safe, _heroes, _houseFill, _xpFill, _side, _buildBar, _window, _toasts; private Label _gold, _wood, _stone, _iron, _food, _phase, _level, _houseText, _fps, _buildText; private Button _speed, _repeat, _skip, _build, _confirm;
+        private World _w; private IGameActions _do; private VisualElement _root, _safe, _heroes, _houseFill, _xpFill, _side, _buildBar, _window, _toasts; private Label _gold, _wood, _stone, _iron, _food, _phase, _level, _houseText, _fps, _buildText; private Button _speed, _repeat, _skip, _build, _confirm, _toDawn;
         private readonly Dictionary<Direction, Label> _arrows = new Dictionary<Direction, Label>(); private readonly List<(int id, VisualElement card, VisualElement hp, Label state)> _cards = new List<(int, VisualElement, VisualElement, Label)>();
         private Rect _lastSafe; private float _goldPulse; private Action _refreshWindow;
         public int Selected; public string PerfText = ""; public bool WindowOpen => _window.style.display == DisplayStyle.Flex;
@@ -57,7 +57,7 @@ namespace ZombieDefense.UI
             _toasts = Box(_safe); _toasts.pickingMode = PickingMode.Ignore; _toasts.style.position = Position.Absolute; _toasts.style.top = 100; _toasts.style.left = 0; _toasts.style.right = 0; _toasts.style.alignItems = Align.Center;
             _heroes = Box(_safe); _heroes.pickingMode = PickingMode.Ignore; _heroes.style.position = Position.Absolute; _heroes.style.left = 0; _heroes.style.bottom = 0; _heroes.style.flexDirection = FlexDirection.Row;
             _side = Box(_safe); _side.pickingMode = PickingMode.Ignore; _side.style.position = Position.Absolute; _side.style.right = 0; _side.style.bottom = 0; _side.style.alignItems = Align.FlexEnd;
-            _speed = Btn(_side, "", Accent, () => _do.NextSpeed()); SetSpeed(1); Btn(_side, "Karakterler", Quiet, () => OpenHeroes()); _skip = Btn(_side, "Günü bitir", Quiet, () => _do.SkipDay()); _repeat = Btn(_side, "Dünkü işler", Quiet, () => _do.RepeatJobs()); _build = Btn(_side, "İnşa", Quiet, () => _do.ToggleBuild());
+            _speed = Btn(_side, "", Accent, () => _do.NextSpeed()); SetSpeed(1); Btn(_side, "Karakterler", Quiet, () => OpenHeroes()); _toDawn = Btn(_side, "Sabaha geç", Good, () => _do.SkipNight()); _skip = Btn(_side, "Günü bitir", Quiet, () => _do.SkipDay()); _repeat = Btn(_side, "Dünkü işler", Quiet, () => _do.RepeatJobs()); _build = Btn(_side, "İnşa", Quiet, () => _do.ToggleBuild());
             _buildBar = Card(_safe, Panel); _buildBar.style.position = Position.Absolute; _buildBar.style.bottom = 0; _buildBar.style.left = Length.Percent(12); _buildBar.style.right = Length.Percent(12); _buildText = Text(_buildBar, "", 18); var row = Row(_buildBar);
             Btn(row, "Ahşap", new Color(0.5f, 0.34f, 0.2f), () => _do.PickBuild(WallTier.Wood)); Btn(row, "Taş", new Color(0.45f, 0.45f, 0.48f), () => _do.PickBuild(WallTier.Stone)); Btn(row, "Demir", new Color(0.3f, 0.36f, 0.45f), () => _do.PickBuild(WallTier.Iron)); _confirm = Btn(row, "Onayla", Good, () => _do.ConfirmBuild()); Btn(row, "Vazgeç", Quiet, () => _do.CancelBuild()); Btn(row, "Geri al", Quiet, () => _do.UndoBuild()); Btn(row, "Hepsini onar", Quiet, () => _do.RepairAll()); Btn(row, "Hepsini yükselt", Quiet, () => _do.UpgradeAll()); Btn(row, "Bitti", Accent, () => _do.ToggleBuild()); Show(_buildBar, false);
             foreach (Direction d in Enum.GetValues(typeof(Direction)))
@@ -209,17 +209,17 @@ namespace ZombieDefense.UI
             if (Screen.safeArea != _lastSafe) { _lastSafe = Screen.safeArea; float s = _root.worldBound.height / Mathf.Max(1, Screen.height); if (float.IsNaN(s) || s <= 0) { s = 0; _lastSafe = default; } _safe.style.paddingLeft = 0; _safe.style.left = _lastSafe.xMin * s + 12; _safe.style.right = (Screen.width - _lastSafe.xMax) * s + 12; _safe.style.top = (Screen.height - _lastSafe.yMax) * s + 8; _safe.style.bottom = _lastSafe.yMin * s + 10; }
             var c = _w.Cycle; bool building = _w.Builder.IsOpen;
             // Metinler yalnız değişince yazılır; her karede çöp üretilmez.
-            int left = Mathf.CeilToInt((c.Phase == Phase.Day ? _w.Config.Day.DaySeconds : _w.Config.Day.DuskSeconds) - c.Elapsed); int enemies = c.Phase == Phase.Night ? _w.Waves.Remaining + _w.Zombies.Count : 0;
-            int hash = HashCode.Combine(HashCode.Combine(c.Phase, left, enemies, c.Night), HashCode.Combine(_w.Wallet.Gold, _w.Storage[ResourceKind.Wood], _w.Storage[ResourceKind.Stone], _w.Storage[ResourceKind.Iron], _w.Storage[ResourceKind.Food]), _w.Level.Xp, (int)_w.HouseHp, _w.HouseLevel, PerfText); if (hash != _hash) { _hash = hash; Texts(c, left, enemies); }
+            int clock = _w.ClockMinutes / 10 * 10; /* onar dakika ilerler */ int enemies = c.Phase == Phase.Night ? _w.Waves.Remaining + _w.Zombies.Count : 0;
+            int hash = HashCode.Combine(HashCode.Combine(c.Phase, clock, enemies, c.Night), HashCode.Combine(_w.Wallet.Gold, _w.Storage[ResourceKind.Wood], _w.Storage[ResourceKind.Stone], _w.Storage[ResourceKind.Iron], _w.Storage[ResourceKind.Food]), _w.Level.Xp, (int)_w.HouseHp, _w.HouseLevel, PerfText); if (hash != _hash) { _hash = hash; Texts(c, clock, enemies); }
             _goldPulse = Mathf.MoveTowards(_goldPulse, 0, Time.unscaledDeltaTime * 5f); float g = 1f + _goldPulse * 0.18f; _gold.style.scale = new Scale(new Vector3(g, g, 1));
-            Show(_side, !building); Show(_heroes, !building); Show(_skip, c.Phase == Phase.Day); Show(_repeat, c.Phase == Phase.Day); Show(_build, c.Phase == Phase.Day);
+            Show(_side, !building); Show(_heroes, !building); Show(_skip, c.Phase == Phase.Day); Show(_toDawn, _w.NightClear); Show(_repeat, c.Phase == Phase.Day); Show(_build, c.Phase == Phase.Day);
             _cam = cam; Cards(); Arrows(cam); if (_heroPanel && _panelHash != PanelHash()) RefreshWindow();
         }
         private int _hash;
 
-        private void Texts(DayCycle c, int left, int enemies)
+        private void Texts(DayCycle c, int clock, int enemies)
         {
-            _phase.text = c.Phase == Phase.Day ? $"{c.Night}. gün   {left / 60}:{left % 60:00}" : c.Phase == Phase.Dusk ? $"Hava kararıyor   {left}" : c.Phase == Phase.Night ? $"{(_w.Waves.IsBloodMoon(c.Night) ? "KAN AYI" : c.Night + ". gece")}   {enemies} zombi" : "Şafak";
+string time = $"{clock / 60:00}:{clock % 60:00}"; _phase.text = c.Phase == Phase.Day ? $"{c.Night}. gün   {time}" : c.Phase == Phase.Dusk ? $"{time}   Hava kararıyor" : c.Phase == Phase.Night ? $"{(_w.Waves.IsBloodMoon(c.Night) ? "KAN AYI" : c.Night + ". gece")}   {time}   {(enemies > 0 ? enemies + " zombi" : "sakin")}" : $"{time}   Şafak";
             string max = " / " + _w.Storage.Capacity; _gold.text = _w.Wallet.Gold.ToString(); _wood.text = _w.Storage[ResourceKind.Wood] + max; _stone.text = _w.Storage[ResourceKind.Stone] + max; _iron.text = _w.Storage[ResourceKind.Iron] + max; _food.text = _w.Storage[ResourceKind.Food] + max;
             int next = _w.Level.NextXp, prev = _w.Level.Limits.Xp; _level.text = "★ Seviye " + _w.Level.Level; _xpFill.style.width = Length.Percent(next == 0 ? 100 : 100f * (_w.Level.Xp - prev) / (next - prev));
             float hp = Mathf.Clamp01(_w.HouseHp / _w.HouseMaxHp); _houseFill.style.width = Length.Percent(hp * 100); _houseFill.style.backgroundColor = hp > 0.5f ? Good : hp > 0.25f ? Accent : Danger; _houseText.text = $"Ev {Mathf.Max(0, _w.HouseHp):0} / {_w.HouseMaxHp:0}"; _fps.text = PerfText;

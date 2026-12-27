@@ -147,9 +147,10 @@ namespace ZombieDefense.App
         public void SelectHero(int id) { if (_selected == id) { var h = _w.FindHero(id); if (h != null) _hud.OpenHeroes(id); return; } _selected = id; }
         public void RepeatJobs() { if (_w.RepeatJobs() == 0) _hud.Toast("Dönülecek iş yok."); }
         public void SkipDay() => _w.SkipToDusk();
+        public void SkipNight() => _w.SkipToDawn();
         public void NextDay() { _w.StartDay(); SetSpeed(_daySpeed); }
 
-        // Gün 10 dakika sürer; oyuncu hızlandırabilir. Gece 1x başlar, sabah gündüzün son hızına döner.
+        // Gündüz 6, gece 4 dakika sürer; oyuncu hızlandırabilir. Gece 1x başlar, sabah gündüzün son hızına döner.
         private static readonly int[] Speeds = { 1, 2, 5, 10 }; private int _speed = 1, _daySpeed = 1;
         public void NextSpeed() { SetSpeed(Speeds[(System.Array.IndexOf(Speeds, _speed) + 1) % Speeds.Length]); if (_w.Cycle.Phase == Phase.Day) _daySpeed = _speed; }
         private void SetSpeed(int s) { _speed = s; _hud.SetSpeed(s); if (!_autopilot) Time.timeScale = s; }

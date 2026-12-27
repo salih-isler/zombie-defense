@@ -233,12 +233,28 @@ public class DayNightTests
 {
     [Fact] public void PhaseLengths()
     {
-        var w = T.World(); T.Run(w, 599.9f); Assert.Equal(Phase.Day, w.Cycle.Phase); T.Run(w, 0.3f); Assert.Equal(Phase.Dusk, w.Cycle.Phase); T.Run(w, 20.1f); Assert.Equal(Phase.Night, w.Cycle.Phase);
+        var w = T.World(); T.Run(w, 339.9f); Assert.Equal(Phase.Day, w.Cycle.Phase); T.Run(w, 0.3f); Assert.Equal(Phase.Dusk, w.Cycle.Phase); T.Run(w, 20.1f); Assert.Equal(Phase.Night, w.Cycle.Phase);
         T.To(w, Phase.Dawn); Assert.False(w.Cycle.LostLastNight); Assert.Equal(8, w.Wallet.Gold); Assert.Equal(8, w.Level.Xp); Assert.Equal(2, w.Level.Level); w.StartDay(); Assert.Equal((2, 2), (w.Cycle.Day, w.Cycle.Night));
+    }
+    [Fact] public void ClockRunsAFullDayInTenMinutes()
+    {
+        var w = T.World(); Assert.Equal(6 * 60, w.ClockMinutes); T.Run(w, 150); Assert.InRange(w.ClockMinutes, 719, 721); T.To(w, Phase.Night); Assert.InRange(w.ClockMinutes, 20 * 60 + 23, 20 * 60 + 25); T.Run(w, 150); Assert.InRange(w.ClockMinutes, 143, 145);
+        w.Zombies.Clear(); w.Waves.Stop(); float t = 150; while (w.Cycle.Phase == Phase.Night) { w.Step(); t += World.Tick; } Assert.InRange(t, 239, 241); Assert.Equal(6 * 60, w.ClockMinutes);
+    }
+    [Fact] public void MorningWaitsForLastZombieAndCanBeSkippedTo()
+    {
+        var w = T.World(); w.SkipToDusk(); T.To(w, Phase.Night); w.SkipToDawn(); T.Run(w, 0.1f); Assert.Equal(Phase.Night, w.Cycle.Phase); w.Waves.Stop(); w.HouseHp = 1e9f; w.Zombies.Clear(); w.Zombies.Add(ZombieKind.Walker, new Vec2(60, 60), 1e6f, 1, 0);
+        T.Run(w, 260); Assert.Equal(Phase.Night, w.Cycle.Phase); Assert.Equal(5 * 60 + 59, w.ClockMinutes); w.Zombies.Clear(); T.Run(w, 0.1f); Assert.Equal(Phase.Dawn, w.Cycle.Phase);
+        var b = T.World(); b.SkipToDusk(); T.To(b, Phase.Night); b.Waves.Stop(); b.SkipToDawn(); T.Run(b, 0.1f); Assert.Equal(Phase.Dawn, b.Cycle.Phase);
+    }
+    [Fact] public void NightHasThreeAssaults()
+    {
+        var w = new WaveSpawner(T.Config(), new Rng(1)); w.Begin(10); int n = w.Plan.Count; int[] c = { w.Plan.Count(e => e.Time < 80), w.Plan.Count(e => e.Time >= 80 && e.Time < 150), w.Plan.Count(e => e.Time >= 150) };
+        Assert.InRange(c[0] / (float)n, 0.18f, 0.22f); Assert.InRange(c[1] / (float)n, 0.28f, 0.32f); Assert.InRange(c[2] / (float)n, 0.48f, 0.52f); for (int i = 1; i < n; i++) Assert.True(w.Plan[i].Time >= w.Plan[i - 1].Time);
     }
     [Fact] public void LostNightKeepsHalfGoldAndXpAndRepeats()
     {
-        var w = T.World(); w.SkipToDusk(); T.To(w, Phase.Night); T.Run(w, 90, () => w.NightKills >= 5); int xp = w.Level.Xp, g = w.Wallet.Gold; w.HouseHp = 0; T.To(w, Phase.Dawn);
+        var w = T.World(); w.SkipToDusk(); T.To(w, Phase.Night); T.Run(w, 230, () => w.NightKills >= 5); int xp = w.Level.Xp, g = w.Wallet.Gold; w.HouseHp = 0; T.To(w, Phase.Dawn);
         Assert.True(w.Cycle.LostLastNight); Assert.Equal(g - g / 2, w.Wallet.Gold); Assert.Equal(xp, w.Level.Xp); Assert.Equal(250, w.HouseHp); Assert.Equal(0, w.Zombies.Count);
         w.StartDay(); Assert.Equal((2, 1), (w.Cycle.Day, w.Cycle.Night)); Assert.Equal(AssignResult.Ok, w.AssignGather(1, T.Node(w, NodeKind.Tree).Id));
     }
@@ -389,10 +405,10 @@ public class PerformanceTests
 }
 
 // OYUN_PLANI §2.5: bir kahramanın bir günde topladığı. Her kaynak ayrı sınıfta, xUnit sınıfları paralel koşar.
-public class WoodYield { [Theory, InlineData(0, 76), InlineData(1, 92), InlineData(2, 108), InlineData(3, 122)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Tree, tier, expected); }
-public class StoneYield { [Theory, InlineData(0, 43), InlineData(1, 53), InlineData(2, 62), InlineData(3, 70)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Rock, tier, expected); }
-public class IronYield { [Theory, InlineData(1, 44), InlineData(2, 51), InlineData(3, 58)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Iron, tier, expected); }
-public class GoldYield { [Theory, InlineData(0, 20), InlineData(1, 23), InlineData(2, 27), InlineData(3, 31)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Gold, tier, expected); }
+public class WoodYield { [Theory, InlineData(0, 43), InlineData(1, 52), InlineData(2, 61), InlineData(3, 69)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Tree, tier, expected); }
+public class StoneYield { [Theory, InlineData(0, 24), InlineData(1, 30), InlineData(2, 35), InlineData(3, 40)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Rock, tier, expected); }
+public class IronYield { [Theory, InlineData(1, 25), InlineData(2, 29), InlineData(3, 33)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Iron, tier, expected); }
+public class GoldYield { [Theory, InlineData(0, 11), InlineData(1, 13), InlineData(2, 15), InlineData(3, 17)] public void Daily(int tier, int expected) => Yield.Check(NodeKind.Gold, tier, expected); }
 
 static class Yield
 {

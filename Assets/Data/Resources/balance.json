@@ -1,9 +1,10 @@
 {
   "Map": { "Width": 160, "Height": 120, "HouseX": 50, "HouseY": 60, "HouseHalf": 4, "StartVisionRadius": 30, "HeroVisionRadius": 12, "TreeCount": 26, "RichVeinEvery": 5, "RichVeinFactor": 2.2 },
-  "Day": { "DaySeconds": 600, "DuskSeconds": 20, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
+  "Day": { "DaySeconds": 340, "DuskSeconds": 20, "NightSeconds": 240, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
   "Wave": {
     "BaseCount": 8, "Growth": 1.22,
     "BloodMoonNights": [5, 15, 25], "BloodMoonCount": 2, "BloodMoonHp": 0.5,
+    "Assaults": [{ "At": 0.08, "Share": 0.2 }, { "At": 0.36, "Share": 0.3 }, { "At": 0.64, "Share": 0.5 }],
     "SpawnMin": 45, "SpawnMax": 50, "EarlySpawnDistance": 30, "EarlySpawnNights": 3,
     "Directions": [
       { "FromNight": 1, "East": 1, "North": 0, "South": 0, "West": 0 },

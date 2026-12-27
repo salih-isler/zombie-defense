@@ -39,7 +39,7 @@ namespace ZombieDefense.Sim
     }
     public sealed class DayConfig
     {
-        public float DaySeconds, DuskSeconds, SpawnBaseSeconds, SpawnPerNightSeconds, SpawnMaxSeconds;
+        public float DaySeconds, DuskSeconds, NightSeconds, SpawnBaseSeconds, SpawnPerNightSeconds, SpawnMaxSeconds;
     }
     public sealed class WaveConfig
     {
@@ -48,8 +48,11 @@ namespace ZombieDefense.Sim
         public float BloodMoonCount, BloodMoonHp;
         public float SpawnMin, SpawnMax, EarlySpawnDistance;
         public int EarlySpawnNights;
+        public List<AssaultConfig> Assaults = new List<AssaultConfig>();
         public List<DirectionShare> Directions = new List<DirectionShare>();
     }
+    /// <summary>Gecenin bir saldırısı: At gecenin hangi anında (0-1), Share zombilerin payı.</summary>
+    public sealed class AssaultConfig { public float At, Share; }
     public sealed class DirectionShare { public int FromNight; public float East, North, South, West; }
     public sealed class ZombieConfig
     {
@@ -142,9 +145,11 @@ namespace ZombieDefense.Sim
         {
             Check(Map.Width > 0 && Map.Height > 0, "Map: boyut pozitif olmalı");
             Check(Map.HouseX > Map.HouseHalf && Map.HouseX < Map.Width - Map.HouseHalf && Map.HouseY > Map.HouseHalf && Map.HouseY < Map.Height - Map.HouseHalf, "Map: ev haritanın dışında");
-            Check(Day.DaySeconds > 0 && Day.DuskSeconds > 0 && Day.SpawnBaseSeconds > 0, "Day: süreler pozitif olmalı");
+            Check(Day.DaySeconds > 0 && Day.DuskSeconds > 0 && Day.NightSeconds > 0 && Day.SpawnBaseSeconds > 0, "Day: süreler pozitif olmalı");
             Check(Wave.BaseCount >= 1 && Wave.Growth >= 1, "Wave: BaseCount ve Growth en az 1 olmalı");
             Check(Wave.Directions.Count > 0 && Wave.Directions[0].FromNight == 1, "Wave.Directions 1. geceden başlamalı");
+            float shares = 0, last = 0; foreach (var x in Wave.Assaults) { Check(x.At >= last && x.At < 1 && x.Share > 0, "Wave.Assaults: zamanlar 0-1 arasında ve sıralı olmalı"); last = x.At; shares += x.Share; }
+            Check(Math.Abs(shares - 1f) < 0.001f, "Wave.Assaults: payların toplamı 1 olmalı");
             foreach (var d in Wave.Directions)
                 Check(Math.Abs(d.East + d.North + d.South + d.West - 1f) < 0.001f, $"Wave.Directions gece {d.FromNight}: toplam 1 olmalı");
             InOrder(Zombies, z => (int)z.Kind, typeof(ZombieKind), "Zombies");

@@ -209,6 +209,21 @@ namespace ZombieDefense.Sim
         /// <summary>Hazır olan oyuncu gündüzü beklemeden bitirebilir.</summary>
         public void SkipToDusk() { if (Cycle.Phase == Phase.Day) Cycle.Elapsed = Config.Day.DaySeconds; }
 
+        /// <summary>Bu gece gelecek ve sahnede zombi kalmadı.</summary>
+        public bool NightClear => Cycle.Phase == Phase.Night && Waves.Done && Zombies.Count == 0;
+        /// <summary>Son zombi de öldüyse oyuncu sabahı beklemeyebilir.</summary>
+        public void SkipToDawn() { if (NightClear) Cycle.Elapsed = Config.Day.NightSeconds; }
+
+        /// <summary>Oyun saati, gece yarısından beri dakika. Gün 06:00'da başlar; gündüz ve gece aynı hızla akar, zombi bitmeden 06:00 olmaz.</summary>
+        public int ClockMinutes
+        {
+            get
+            {
+                var d = Config.Day; if (Cycle.Phase == Phase.Dawn) return 360; float at = Cycle.Elapsed; if (Cycle.Phase != Phase.Day) at += d.DaySeconds; if (Cycle.Phase == Phase.Night) at += d.DuskSeconds;
+                return (360 + Math.Min(1439, (int)(at * 1440f / (d.DaySeconds + d.DuskSeconds + d.NightSeconds) + 0.001f))) % 1440;
+            }
+        }
+
         // ---- Adım ----
 
         public void Step(float dt = Tick)
@@ -232,7 +247,7 @@ namespace ZombieDefense.Sim
                 case Phase.Dusk: if (Cycle.Elapsed >= Config.Day.DuskSeconds) BeginNight(); break;
                 case Phase.Night:
                     Waves.Step(dt, Zombies);
-                    if (HouseHp <= 0) EndNight(true); else if (Waves.Done && Zombies.Count == 0) EndNight(false);
+                    if (HouseHp <= 0) EndNight(true); else if (NightClear && Cycle.Elapsed >= Config.Day.NightSeconds) EndNight(false); // zombi kaldıysa sabah olmaz
                     break;
             }
         }
