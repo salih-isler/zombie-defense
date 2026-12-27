@@ -19,8 +19,12 @@ namespace ZombieDefense.Editor
         [MenuItem("Zombi/Projeyi kur")]
         public static void Run()
         {
+#if !ENABLE_INPUT_SYSTEM
+            throw new BuildFailedException("Yeni girdi sistemi kapalı, haritada dokunma çalışmaz. Player Settings > Active Input Handling: Input System Package seçip editörü yeniden aç.");
+#else
             Directory.CreateDirectory(Dir); Directory.CreateDirectory("Assets/Scenes"); AssetDatabase.Refresh();
             Player(); Pipeline(); Scene(Materials(), Panel()); AssetDatabase.SaveAssets(); Debug.Log("Proje kuruldu: " + ScenePath);
+#endif
         }
 
         private static void Player()

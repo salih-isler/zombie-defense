@@ -25,6 +25,9 @@ namespace ZombieDefense.View
             if (!Ground(from, out var a) || !Ground(to, out var b)) return;
             var d = a - b; _focus = Clamp(_focus + d); _velocity = Vector3.Lerp(_velocity, d / Mathf.Max(0.001f, Time.unscaledDeltaTime), 0.4f); _dragging = true; Apply();
         }
+        /// <summary>Parmak ekrana değince kayma durur.</summary>
+        public void Stop() => _velocity = Vector3.zero;
+        public Vector3 FocusPoint => _focus; public float ZoomDistance => _zoom;
         public void Zoom(float factor) => _zoom = Mathf.Clamp(_zoom * factor, MinDistance, MaxDistance);
         public void Shake(float amount) { if (ShakeEnabled) _shake = Mathf.Min(0.35f, _shake + amount); }
 

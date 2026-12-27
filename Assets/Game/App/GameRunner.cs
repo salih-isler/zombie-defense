@@ -23,7 +23,7 @@ namespace ZombieDefense.App
             var json = Resources.Load<TextAsset>("balance"); _config = GameConfig.Parse(json.text);
             _quality = gameObject.AddComponent<QualityScaler>(); _perf = gameObject.AddComponent<PerfLog>(); _input = gameObject.AddComponent<TouchInput>(); _hud = gameObject.AddComponent<Hud>(); _view = new GameObject("Görüntü").AddComponent<WorldView>();
             _fx = new EffectsPool(Assets.Crowd) { CoinArrived = () => _hud.PulseGold() }; _zombies = new ZombieRenderer(Assets.Crowd);
-            _input.Blocked = p => _hud.IsOver(p) || _hud.WindowOpen; _input.Tap += OnTap; _input.DragStart += p => _build?.DragStart(p); _input.Drag += (a, b) => { if (_build == null || !_build.Drag(b)) Rig.Drag(a, b); }; _input.DragEnd += _ => _build?.DragEnd(); _input.Pinch += f => Rig.Zoom(f);
+            _input.Blocked = p => _hud.IsOver(p) || _hud.WindowOpen; _input.Tap += OnTap; _input.DragStart += p => _build?.DragStart(p); _input.Drag += (a, b) => { if (_build == null || !_build.Drag(b)) Rig.Drag(a, b); }; _input.DragEnd += _ => _build?.DragEnd(); _input.Down += () => Rig.Stop(); _input.Pan += (a, b) => Rig.Drag(a, b); _input.Pinch += f => Rig.Zoom(f);
             _quality.Changed += ApplyQuality;
             if (StartAutopilot()) return;
             var save = GameStorage.Main.Read(); Use(save != null ? save.Restore(_config) : NewWorld()); if (_w.Cycle.Phase == Phase.Dawn) _hud.OpenDawn();

@@ -7,12 +7,12 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace ZombieDefense.App
 {
-    /// <summary>Dokunuşu dokunma, sürükleme ve iki parmak yakınlaştırmaya ayırır. Editörde fare çalışır.</summary>
+    /// <summary>Dokunuşu dokunma, sürükleme ve iki parmakla kaydırıp yakınlaştırmaya ayırır. Editörde fare çalışır.</summary>
     public sealed class TouchInput : MonoBehaviour
     {
         public Func<Vector2, bool> Blocked = _ => false;
-        public event Action<Vector2> Tap, DragStart, DragEnd; public event Action<Vector2, Vector2> Drag; public event Action<float> Pinch;
-        private bool _down, _dragging, _ignored; private Vector2 _start, _last; private float _pinch;
+        public event Action<Vector2> Tap, DragStart, DragEnd; public event Action Down; public event Action<Vector2, Vector2> Drag, Pan; public event Action<float> Pinch;
+        private bool _down, _dragging, _ignored, _pinchBlocked; private Vector2 _start, _last, _middle; private float _pinch;
         private float Threshold => Mathf.Max(12f, Screen.dpi * 0.09f); // yaklaşık 2,3 mm
 
         private void OnEnable() => EnhancedTouchSupport.Enable();
@@ -23,7 +23,9 @@ namespace ZombieDefense.App
             var touches = Touch.activeTouches;
             if (touches.Count >= 2)
             {
-                float d = Vector2.Distance(touches[0].screenPosition, touches[1].screenPosition); if (_pinch > 0 && d > 1) Pinch?.Invoke(_pinch / d); _pinch = d;
+                Vector2 p0 = touches[0].screenPosition, p1 = touches[1].screenPosition, mid = (p0 + p1) * 0.5f; float d = Vector2.Distance(p0, p1);
+                if (_pinch <= 0) _pinchBlocked = Blocked(p0) || Blocked(p1); else if (!_pinchBlocked) { Pan?.Invoke(_middle, mid); if (d > 1) Pinch?.Invoke(_pinch / d); }
+                _pinch = Mathf.Max(d, 1f); _middle = mid;
                 if (_dragging) DragEnd?.Invoke(_last); _down = _dragging = false; _ignored = true; return; // parmaklar kalkana dek dokunma sayılmaz
             }
             _pinch = 0;
@@ -35,10 +37,10 @@ namespace ZombieDefense.App
 
         private void Pointer(Vector2 p, bool began, bool ended)
         {
-            if (began) { _down = true; _dragging = false; _ignored = Blocked(p); _start = _last = p; }
+            if (began) { _down = true; _dragging = false; _ignored = Blocked(p); _start = _last = p; if (!_ignored) Down?.Invoke(); }
             if (_ignored || !_down) { if (ended) _down = _ignored = false; return; }
             if (!_dragging && Vector2.Distance(p, _start) > Threshold) { _dragging = true; DragStart?.Invoke(_start); _last = _start; }
-            if (_dragging && p != _last) Drag?.Invoke(_last, p); _last = p;
+            if (_dragging) Drag?.Invoke(_last, p); _last = p;
             if (!ended) return; if (_dragging) DragEnd?.Invoke(p); else Tap?.Invoke(p); _down = _dragging = false;
         }
     }
