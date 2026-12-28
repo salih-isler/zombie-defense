@@ -23,7 +23,7 @@
 | 1 Sürü | ✅ | Yazıldı; model ve VAT yerine geçici, kodla sallanan kutu zombi var. 15 dk ölçüm modu hazır |
 | 2 Kahraman ve ateş | ✅ | Yazıldı; kodla canlanan geçici model. Ses yok |
 | 3 Kaynak | ✅ | Yazıldı; geçici görünüş |
-| 4 Gece-gündüz | ✅ | Yazıldı; çatı yeri sürükleyerek değil, seçip köşeye dokunarak değişiyor |
+| 4 Gece-gündüz | ✅ | Yazıldı; nöbet yeri, karakter seçilip yere dokunularak değişiyor |
 | 5 ve sonrası | Başlanmadı (Aşama 4 karar noktası bekleniyor) | |
 
 Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek kütüphanelerine karşı **derlenerek** denetlendi. Gölgelendiriciler, sahne kurulumu ve APK henüz sınanmadı.
@@ -32,7 +32,9 @@ Unity lisansı açılmadığı için Unity kodu yalnız editörün gerçek küt�
 
 **Gün uzunluğu:** Gündüz 6 dakika (340 sn + 20 sn alacakaranlık), gece 4 dakika; oyun saati bunu 24 saat gösterir. Toplama süreleri de yarıya indiği için günlük kazanç ilk plandaki düzeydedir. Gece üç saldırıya bölününce kolaylaşan oyun, 6. geceden sonra gece başına %15 artan zombi canıyla dengelendi (`ToughPerNight`). Önceki 10 dakikalık gündüzde: Günlük kazanç aynı kalsın diye `balance.json`'daki toplama süreleri uzatıldı, alet hızları 1 / 1,25 / 1,5 / 1,75 oldu; OYUN_PLANI §2.5'teki saniyeler eskidir, günlük miktarlar geçerlidir. Oyuncu 1x, 2x, 5x, 10x hız seçer; gece 1x başlar.
 
-**Tek kapı:** Doğu duvarının ortasında (`World.Door`). Herkes oradan girip çıkar, önüne yapı kurulamaz.
+**Ev yerine kamp (27 Aralık, oyuncunun isteği):** Ev kalktı; ortada tel örgülü, içinde yalnız çadırlar olan bir kamp var. Belgenin aşağısında "ev" ve "çatı" geçen yerler kamp ve nöbet yeri diye okunur. Kahraman `Hero.Post` noktasında nöbet tutar, `World.SetPost` ile içeride ya da dışarıda seçilir; telin dışındaki kahraman saldırıya açıktır (`World.Exposed`). Alet üretimi alet tezgâhı ister, depo yeri kurulan depolarla artar (`balance.json` içindeki `Buildings`). İnşa paneli sağdadır, yapı sürüklenip bırakılır (`Hud.Build.cs`, `BuildController`). Evli sürümün kayıtları açılır.
+
+**Tek kapı:** Tel örgünün doğu yanının ortasında (`World.Door`). Herkes oradan girip çıkar, önüne yapı kurulamaz.
 
 **Lisans açılınca ilk iş:** `ProjectSetup.Run` ile sahneyi kurmak, `ApkBuilder.Build` ile APK üretmek.
 

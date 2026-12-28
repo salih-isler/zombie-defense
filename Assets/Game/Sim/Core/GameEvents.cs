@@ -5,11 +5,11 @@ namespace ZombieDefense.Sim
     public enum EventType
     {
         ShotFired, ProjectileLanded, ZombieHit, ZombieDied, CoinDropped, ZombieAttack,
-        HouseDamaged, HouseDestroyed, StructureDamaged, StructureDestroyed, StructuresChanged,
+        CampDamaged, CampDestroyed, StructureDamaged, StructureDestroyed, StructuresChanged,
         ResourceGathered, ResourceDelivered, StorageFull, NodeDepleted, NoToolAvailable, NoPath,
         ToolCrafted, HeroDown, HeroRecovered, SurvivorFound, SurvivorWaiting, HeroJoined,
         PhaseChanged, LevelUp, FireLit, FireMissing, DinnerServed, DinnerMissing, NewDirectionWarning,
-        HouseUpgraded, WeaponUpgraded
+        CampUpgraded, WeaponUpgraded, ItemUnlocked
     }
 
     /// <summary>Kurallardan görüntüye giden tek yönlü bildirim. A ve B'nin anlamı türe göre değişir.</summary>

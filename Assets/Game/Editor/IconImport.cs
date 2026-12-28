@@ -8,8 +8,8 @@ namespace ZombieDefense.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/Art/Resources/Ikonlar/")) return; var t = (TextureImporter)assetImporter;
-            t.textureType = TextureImporterType.Default; t.alphaIsTransparency = true; t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; t.maxTextureSize = 256;
+            bool ui = assetPath.StartsWith("Assets/Art/Resources/Arayuz/"); if (!ui && !assetPath.StartsWith("Assets/Art/Resources/Ikonlar/")) return; var t = (TextureImporter)assetImporter;
+            t.textureType = TextureImporterType.Default; t.alphaIsTransparency = true; t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = ui ? 2048 : 256;
         }
     }
 }

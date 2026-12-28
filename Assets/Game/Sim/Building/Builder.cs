@@ -3,6 +3,21 @@ using System.Collections.Generic;
 
 namespace ZombieDefense.Sim
 {
+    /// <summary>İnşa panelindeki bir satır: sur türü, sur kapısı, atölye ya da depo yapısı.</summary>
+    public readonly struct BuildItem : IEquatable<BuildItem>
+    {
+        public readonly StructureKind Kind; public readonly WallTier Tier; public readonly bool Gate;
+        private BuildItem(StructureKind kind, WallTier tier, bool gate) { Kind = kind; Tier = tier; Gate = gate; }
+        public static BuildItem Wall(WallTier t) => new BuildItem(StructureKind.Wall, t, false);
+        public static readonly BuildItem GateItem = new BuildItem(StructureKind.Wall, WallTier.Wood, true);
+        public static BuildItem Of(StructureKind k) => new BuildItem(k, WallTier.Wood, false);
+        /// <summary>Parmakla yol çizerek dizilebilir.</summary>
+        public bool Line => Kind == StructureKind.Wall && !Gate;
+        public bool Equals(BuildItem o) => Kind == o.Kind && Tier == o.Tier && Gate == o.Gate;
+        public override bool Equals(object? o) => o is BuildItem b && Equals(b);
+        public override int GetHashCode() => (int)Kind * 16 + (int)Tier * 2 + (Gate ? 1 : 0);
+    }
+
     /// <summary>İnşa modunun bütün hamleleri. Her hamle öncesi durum saklanır; geri al o ana döner.</summary>
     public sealed class Builder
     {
@@ -29,6 +44,75 @@ namespace ZombieDefense.Sim
             int n = _w.Grid.Count(StructureKind.Tower); var g = _w.Config.Build.TowerGold;
             return _w.Config.Build.TowerCost + new Cost(0, 0, 0, g[Math.Min(n, g.Length - 1)]);
         }
+
+        // ---- Paneldeki yapılar ----
+
+        public Cost CostOf(BuildItem i) => i.Kind == StructureKind.Wall ? WallCost(i.Tier, 1) : _w.Config.Building(i.Kind).Cost;
+        public int LevelOf(BuildItem i) => i.Kind == StructureKind.Wall ? _w.Config.Build.WallLevel : _w.Config.Building(i.Kind).Level;
+        public int LimitOf(BuildItem i) => i.Kind == StructureKind.Wall ? _w.Config.Build.MaxWalls : _w.Config.Building(i.Kind).Limit;
+        public bool Unlocked(BuildItem i) => Sandbox || _w.Level.Level >= LevelOf(i);
+
+        /// <summary>Sol alt karesi x, y olan yere şimdi kurulabilir mi? Hiçbir şeyi değiştirmez.</summary>
+        public BuildResult Check(BuildItem i, int x, int y)
+        {
+            if (!CanBuildNow) return BuildResult.NotNow;
+            if (!Unlocked(i)) return BuildResult.Locked;
+            if (i.Gate && GateSpot(x, y) != null) return BuildResult.Ok; // kurulu surun üstüne bırakılınca o parça kapı olur
+            if (_w.Grid.Count(i.Kind) >= LimitOf(i)) return BuildResult.LimitReached;
+            var r = Spot(i.Kind, x, y); if (r != BuildResult.Ok) return r;
+            return Sandbox || _w.CanPay(CostOf(i)) ? BuildResult.Ok : BuildResult.NotEnough;
+        }
+
+        public BuildResult Place(BuildItem i, int x, int y)
+        {
+            var r = Check(i, x, y); if (r != BuildResult.Ok) return r;
+            if (i.Gate && GateSpot(x, y) is Structure wall) return ToggleGate(wall.Id);
+            var before = Take(); if (!Pay(CostOf(i))) return BuildResult.NotEnough;
+            float hp = MaxHpOf(i.Kind, i.Tier);
+            _w.Grid.Add(new Structure { Kind = i.Kind, Tier = i.Tier, Gate = i.Gate, X = x, Y = y, Hp = hp, MaxHp = hp });
+            return Done(before);
+        }
+
+        /// <summary>Kapı bırakılan yerin ortasındaki sur parçası; zaten kapıysa null.</summary>
+        public Structure? GateSpot(int x, int y)
+        {
+            for (int cy = y + 1; cy >= y; cy--) for (int cx = x + 1; cx >= x; cx--) { int id = _w.Grid.At(cx, cy); if (id <= 0) continue; var s = _w.Grid.Find(id)!; if (s.Kind == StructureKind.Wall && !s.Gate) return s; }
+            return null;
+        }
+
+        /// <summary>
+        /// Bırakılan yeri düzeltir: sur parçası yanındaki sura boşluksuz oturur, diğer yapı en yakın uygun kareye kayar.
+        /// Bir kare çevrede uygun yer yoksa yer değişmez.
+        /// </summary>
+        public (int x, int y) Snap(BuildItem i, Vec2 p, int ignoreId = 0)
+        {
+            int x = (int)Math.Round(p.X) - 1, y = (int)Math.Round(p.Y) - 1; if (i.Gate && GateSpot(x, y) is Structure wall) return (wall.X, wall.Y);
+            float best = float.MaxValue; int bx = x, by = y;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int cx = x + dx, cy = y + dy; if (Spot(i.Kind, cx, cy, ignoreId) != BuildResult.Ok) continue;
+                    float d = Vec2.Distance(new Vec2(cx + 1, cy + 1), p); if (i.Kind == StructureKind.Wall && !Touches(cx, cy, ignoreId)) d += 1.2f;
+                    if (d < best) { best = d; bx = cx; by = cy; }
+                }
+            return (bx, by);
+        }
+        private bool Touches(int x, int y, int ignoreId)
+        {
+            foreach (var s in _w.Grid.Structures) if (s.Kind == StructureKind.Wall && s.Id != ignoreId && Math.Abs(s.X - x) + Math.Abs(s.Y - y) == Structure.Size && (s.X == x || s.Y == y)) return true;
+            return false;
+        }
+
+        /// <summary>Yer uygunluğu. Atölye ve depo ayrıca kaynağın üstüne kurulmaz.</summary>
+        private BuildResult Spot(StructureKind k, int x, int y, int ignoreId = 0)
+        {
+            var r = PlacementRules.CheckSpot(_w.Grid, _w.Config, k, x, y, Radius, ignoreId); if (r != BuildResult.Ok || !GameConfig.IsBuilding(k)) return r;
+            foreach (var n in _w.Resources.Nodes) if (Vec2.Distance(n.Pos, new Vec2(x + 1, y + 1)) < 2f) return BuildResult.Blocked;
+            return BuildResult.Ok;
+        }
+        public BuildResult CheckMove(int id, int x, int y) { var s = _w.Grid.Find(id); return s == null ? BuildResult.Invalid : !CanBuildNow ? BuildResult.NotNow : Spot(s.Kind, x, y, id); }
+
+        public float MaxHpOf(StructureKind k, WallTier t) => k == StructureKind.Wall ? _w.Config.Walls[(int)t].Hp : k == StructureKind.Tower ? _w.Config.Build.TowerHp : _w.Config.Building(k).Hp;
 
         /// <summary>
         /// Parmağın sürüklendiği köşe noktalarından 2 metrelik parça dizisi çıkarır.
@@ -91,13 +175,10 @@ namespace ZombieDefense.Sim
 
         public BuildResult Move(int id, int x, int y)
         {
-            var s = _w.Grid.Find(id);
-            if (s == null) return BuildResult.Invalid;
-            if (!CanBuildNow) return BuildResult.NotNow;
-            var r = PlacementRules.CheckSpot(_w.Grid, _w.Config, s.Kind, x, y, Radius, id);
+            var r = CheckMove(id, x, y);
             if (r != BuildResult.Ok) return r;
             var before = Take();
-            _w.Grid.Move(s, x, y);
+            _w.Grid.Move(_w.Grid.Find(id)!, x, y);
             return Done(before);
         }
 
@@ -175,14 +256,14 @@ namespace ZombieDefense.Sim
             _w.Grid.Clear();
             foreach (var x in s.Structures) _w.Grid.Add(x);
             _w.Storage.Restore(s.Storage); _w.Wallet.RestoreGold(s.Gold);
-            _w.Events.Add(EventType.StructuresChanged);
+            _w.RefreshBuildings(); _w.Events.Add(EventType.StructuresChanged);
             return true;
         }
 
-        /// <summary>Ev surla çevriliyse ve kapı yoksa true: kahramanlar çıkamaz, arayüz uyarır.</summary>
-        public bool HouseSealed() => !_w.Paths.CanReachOutside();
+        /// <summary>Kamp surla çevriliyse ve kapı yoksa true: kahramanlar çıkamaz, arayüz uyarır.</summary>
+        public bool CampSealed() => !_w.Paths.CanReachOutside();
 
-        private Cost BaseCost(Structure s) => s.Kind == StructureKind.Wall ? _w.Config.Walls[(int)s.Tier].Cost : _w.Config.Build.TowerCost;
+        private Cost BaseCost(Structure s) => s.Kind == StructureKind.Wall ? _w.Config.Walls[(int)s.Tier].Cost : s.Kind == StructureKind.Tower ? _w.Config.Build.TowerCost : _w.Config.Building(s.Kind).Cost;
         private bool Pay(Cost c) => Sandbox || _w.TryPay(c);
         private Snapshot Take()
         {
@@ -193,7 +274,7 @@ namespace ZombieDefense.Sim
         private BuildResult Done(Snapshot before)
         {
             if (IsOpen) _undo.Push(before);
-            _w.Events.Add(EventType.StructuresChanged);
+            _w.RefreshBuildings(); _w.Events.Add(EventType.StructuresChanged);
             return BuildResult.Ok;
         }
     }

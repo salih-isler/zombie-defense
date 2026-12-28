@@ -2,7 +2,7 @@ using System;
 
 namespace ZombieDefense.Sim
 {
-    /// <summary>Kahraman durum makinesi: çalışma, dönüş, savunma, çatı.</summary>
+    /// <summary>Kahraman durum makinesi: çalışma, dönüş, ateş başı, nöbet.</summary>
     public sealed class HeroSystem
     {
         private readonly World _w; private readonly GameConfig _c;
@@ -32,7 +32,7 @@ namespace ZombieDefense.Sim
                 var res = ResourceMap.ToResource(node.Kind);
                 if (res.HasValue && _w.Storage.IsFull(res.Value)) return AssignResult.StorageFull;
                 if (!TakeTool(h, _c.Node(node.Kind))) { _w.Events.Add(EventType.NoToolAvailable, h.Id, (int)node.Kind); return AssignResult.NoTool; }
-                // Başka kaynağa geçiyorsa elindekini önce eve bırakır.
+                // Başka kaynağa geçiyorsa elindekini önce kampa bırakır.
                 bool carryHome = h.Cargo > 0 && h.CargoKind != node.Kind && ResourceMap.ToResource(h.CargoKind) != ResourceMap.ToResource(node.Kind);
                 if (carryHome) { h.Job = job; return StartReturn(h) ? AssignResult.Ok : AssignResult.NoPath; }
                 if (!SetPath(h, node.Pos)) return Fail(h);
@@ -53,7 +53,7 @@ namespace ZombieDefense.Sim
 
         private AssignResult Fail(Hero h)
         {
-            if (!h.Outside) { ReturnTool(h); h.Job = default; }
+            if (!h.OnJob) { ReturnTool(h); h.Job = default; }
             _w.Events.Add(EventType.NoPath, h.Id);
             return AssignResult.NoPath;
         }
@@ -61,15 +61,18 @@ namespace ZombieDefense.Sim
         public void Recall(Hero h)
         {
             h.Job = default;
-            if (h.Outside) StartReturn(h);
+            if (h.OnJob) StartReturn(h);
         }
+
+        /// <summary>Bekleyen ya da nöbet tutan hemen yeni yerine yürür; işteki, işi bitince gider.</summary>
+        internal void PostChanged(Hero h) { if (h.State == HeroState.Home || h.State == HeroState.OnGuard) Stand(h, h.State); }
 
         private bool TakeTool(Hero h, NodeConfig n)
         {
             if (n.Tool == ToolKind.None) { ReturnTool(h); return true; }
             var best = _w.Tools.BestFree(n.Tool, n.MinToolTier);
             // Dışarıdaki kahraman elindekiyle devam eder; depoya uzaktan uzanamaz.
-            if (h.Tool != null && h.Tool.Kind == n.Tool && h.Tool.Tier >= n.MinToolTier && (h.Outside || best == null || best.Tier <= h.Tool.Tier)) return true;
+            if (h.Tool != null && h.Tool.Kind == n.Tool && h.Tool.Tier >= n.MinToolTier && (h.OnJob || best == null || best.Tier <= h.Tool.Tier)) return true;
             if (best == null) return false;
             ReturnTool(h); best.Holder = h.Id; h.Tool = best; return true;
         }
@@ -120,8 +123,8 @@ namespace ZombieDefense.Sim
             {
                 var h = _w.Heroes[i]; h.Prev = h.Pos;
                 if (h.State == HeroState.Down) continue;
-                if (h.Outside && Vec2.DistanceSq(h.LastReveal, h.Pos) >= 1f) { h.LastReveal = h.Pos; _w.Fog.Reveal(h.Pos, _c.Map.HeroVisionRadius); }
-                if (h.Outside || h.State == HeroState.OnRoof) Shoot(h, dt);
+                if (Vec2.DistanceSq(h.LastReveal, h.Pos) >= 1f && !_c.Map.InCamp(h.Pos)) { h.LastReveal = h.Pos; _w.Fog.Reveal(h.Pos, _c.Map.HeroVisionRadius); }
+                if (h.OnJob || h.State == HeroState.OnGuard) Shoot(h, dt);
                 switch (h.State)
                 {
                     case HeroState.GoToNode: GoToNode(h, dt); break;
@@ -137,6 +140,8 @@ namespace ZombieDefense.Sim
                     case HeroState.Unloading:
                         h.Timer -= dt; if (h.Timer <= 0) FinishUnload(h);
                         break;
+                    case HeroState.Home: case HeroState.OnGuard: Walk(h, h.Post, 0.05f, dt); break;
+                    case HeroState.ByFire: if (Walk(h, _w.FireSeat(h), 0.05f, dt)) h.Facing = (_w.FirePosition - h.Pos).Normalized; break;
                 }
             }
         }
@@ -153,7 +158,7 @@ namespace ZombieDefense.Sim
             var n = _w.FindNode(h.Job.NodeId);
             if (n == null || n.Empty) { NextNodeOrHome(h); return; }
             var cfg = _c.Node(n.Kind); int room = _w.BagCapacity(h, n.Kind);
-            float speed = WorkFactor(h) * (1f + _c.HeroRules.SkillStep * (_c.Hero(h.Kind).GatherSkill - 3)) * (h.Tool != null ? _c.Tools[h.Tool.Tier].Speed : 1f);
+            float speed = WorkFactor(h) * (1f + _c.HeroRules.SkillStep * (_c.Hero(h.Kind).GatherSkill - 3)) * _w.GatherFactor * (h.Tool != null ? _c.Tools[h.Tool.Tier].Speed : 1f);
             h.Timer += dt * speed;
             while (h.Timer >= cfg.Seconds && h.Cargo < room && !n.Empty)
             {
@@ -180,6 +185,7 @@ namespace ZombieDefense.Sim
                 var res = ResourceMap.ToResource(h.CargoKind); int got;
                 if (res.HasValue) { got = _w.Storage.Add(res.Value, h.Cargo); full = _w.Storage.IsFull(res.Value); if (full) _w.Events.Add(EventType.StorageFull, (int)res.Value); }
                 else { got = (int)Math.Round(h.Cargo * _w.GoldVeinFactor()); _w.Wallet.AddGold(got); }
+                if (res == ResourceKind.Wood) { _w.TotalWood += h.Cargo; _w.CheckQuests(); }
                 _w.Events.Add(EventType.ResourceDelivered, h.Id, (int)h.CargoKind, got, h.Pos);
                 h.Cargo = 0;
             }
@@ -193,31 +199,16 @@ namespace ZombieDefense.Sim
             GoHome(h);
         }
 
+        /// <summary>İşi biten kahraman: gündüz nöbet yerinde bekler, akşam ateş başına, gece nöbete geçer.</summary>
         public void GoHome(Hero h)
         {
-            h.State = HeroState.Home; h.Job = default; h.Path.Clear(); ReturnTool(h); h.Pos = h.Prev = _w.Door;
-            if (_w.Cycle.Phase == Phase.Dusk) h.State = HeroState.ByFire;
-            else if (_w.Cycle.Phase == Phase.Night) TakeRoof(h);
+            h.Job = default; ReturnTool(h);
+            if (_w.Cycle.Phase == Phase.Night) Guard(h); else Stand(h, _w.Cycle.Phase == Phase.Dusk ? HeroState.ByFire : HeroState.Home);
         }
 
-        public void TakeRoof(Hero h)
-        {
-            h.State = HeroState.OnRoof;
-            if (h.RoofSlot < 0 || SlotTaken(h.RoofSlot, h)) { h.RoofSlot = 0; while (SlotTaken(h.RoofSlot, h)) h.RoofSlot++; }
-            h.Pos = h.Prev = _w.RoofPosition(h.RoofSlot);
-            h.Ammo = _w.Weapon(h).Magazine; h.ReloadLeft = 0;
-        }
-
-        private bool SlotTaken(int slot, Hero me) { foreach (var o in _w.Heroes) if (o != me && o.RoofSlot == slot) return true; return false; }
-
-        /// <summary>Çatıda yer değiştirme; doluysa iki kahraman takas eder.</summary>
-        public bool SetRoofSlot(Hero h, int slot)
-        {
-            if (slot < 0 || slot >= World.RoofSlots) return false;
-            foreach (var o in _w.Heroes) if (o != h && o.RoofSlot == slot) { o.RoofSlot = h.RoofSlot; if (o.State == HeroState.OnRoof && o.RoofSlot >= 0) o.Pos = o.Prev = _w.RoofPosition(o.RoofSlot); }
-            h.RoofSlot = slot; if (h.State == HeroState.OnRoof) h.Pos = h.Prev = _w.RoofPosition(slot);
-            return true;
-        }
+        /// <summary>Durumu değiştirir; yeni hedefe bulunduğu yerden yürür.</summary>
+        internal void Stand(Hero h, HeroState s) { h.State = s; h.Path.Clear(); h.PathIndex = 0; h.RetryPath = 0; }
+        public void Guard(Hero h) { Stand(h, HeroState.OnGuard); h.Ammo = _w.Weapon(h).Magazine; h.ReloadLeft = 0; }
 
         // ---- Ateş ----
 
@@ -248,8 +239,9 @@ namespace ZombieDefense.Sim
                     float time = Vec2.Distance(h.Pos, target) / c.ProjectileSpeed, v = _c.Zombies[_w.Zombies.Kind[t]].Speed;
                     target += new Vec2(_w.Zombies.FacingX[t], _w.Zombies.FacingY[t]) * (v * time); // önüne nişan
                 }
-                _w.Projectiles.Add(h.Kind, h.Pos, target, c.ProjectileSpeed, dmg, c.StunSeconds, c.SplashRadius);
+                _w.Projectiles.Add(h.Kind, h.Item, h.Pos, target, c.ProjectileSpeed, dmg, c.StunSeconds, c.SplashRadius);
             }
+            else if (c.SplashRadius > 0) _w.HitArea(target, c.SplashRadius, dmg, c.StunSeconds, h.Pos); // saçma, hedefin yanındakileri de vurur
             else _w.HitZombie(t, dmg, c.StunSeconds, h.Pos);
             if (c.Magazine > 0 && --h.Ammo <= 0) h.ReloadLeft = c.ReloadSeconds;
         }

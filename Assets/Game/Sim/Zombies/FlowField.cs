@@ -3,7 +3,7 @@ using System;
 namespace ZombieDefense.Sim
 {
     /// <summary>
-    /// Evden dışarı yayılan maliyet alanı (Dijkstra). Sur geçilmez değil, canı kadar pahalıdır:
+    /// Kamptan dışarı yayılan maliyet alanı (Dijkstra). Sur geçilmez değil, canı kadar pahalıdır:
     /// sürü açıklığı arar, yol çok uzarsa en zayıf parçayı kırar.
     /// Hesap karelere bölünebilir; bitene kadar eski alan kullanılır.
     /// </summary>
@@ -41,7 +41,7 @@ namespace ZombieDefense.Sim
                     if (!_g.Inside(nx, ny)) continue;
                     if (k >= 4 && (_g.At(nx, cy) != 0 || _g.At(cx, ny) != 0)) continue; // yapı köşesinden çapraz geçiş yok
                     int n = ny * w + nx, id = _g.Cells[n];
-                    if (id == BuildGrid.HouseCell) continue;
+                    if (id == BuildGrid.CampCell) continue;
                     int cost = key + (k < 4 ? Straight : Diagonal) + Extra(id);
                     if (cost >= _work[n]) continue;
                     _work[n] = cost; Push(n, cost);
@@ -65,11 +65,11 @@ namespace ZombieDefense.Sim
             _running = true; _workVersion = _g.Version; _size = 0;
             for (int i = 0; i < _work.Length; i++)
             {
-                if (_g.Cells[i] == BuildGrid.HouseCell) { _work[i] = 0; Push(i, 0); } else _work[i] = int.MaxValue;
+                if (_g.Cells[i] == BuildGrid.CampCell) { _work[i] = 0; Push(i, 0); } else _work[i] = int.MaxValue;
             }
         }
 
-        /// <summary>Bu kareden gidilecek komşu kare. Evin içindeyse false.</summary>
+        /// <summary>Bu kareden gidilecek komşu kare. Kampın içindeyse false.</summary>
         public bool Next(int x, int y, out int nx, out int ny)
         {
             nx = x; ny = y; int best = CostAt(x, y);

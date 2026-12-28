@@ -11,7 +11,7 @@ namespace ZombieDefense.App
     public sealed class TouchInput : MonoBehaviour
     {
         public Func<Vector2, bool> Blocked = _ => false;
-        public event Action<Vector2> Tap, DragStart, DragEnd; public event Action Down; public event Action<Vector2, Vector2> Drag, Pan; public event Action<float> Pinch;
+        public event Action<Vector2> Tap, DragStart, DragEnd; public event Action Down, DragCancel; public event Action<Vector2, Vector2> Drag, Pan; public event Action<float> Pinch;
         private bool _down, _dragging, _ignored, _pinchBlocked; private Vector2 _start, _last, _middle; private float _pinch;
         private float Threshold => Mathf.Max(12f, Screen.dpi * 0.09f); // yaklaşık 2,3 mm
 
@@ -26,7 +26,7 @@ namespace ZombieDefense.App
                 Vector2 p0 = touches[0].screenPosition, p1 = touches[1].screenPosition, mid = (p0 + p1) * 0.5f; float d = Vector2.Distance(p0, p1);
                 if (_pinch <= 0) _pinchBlocked = Blocked(p0) || Blocked(p1); else if (!_pinchBlocked) { Pan?.Invoke(_middle, mid); if (d > 1) Pinch?.Invoke(_pinch / d); }
                 _pinch = Mathf.Max(d, 1f); _middle = mid;
-                if (_dragging) DragEnd?.Invoke(_last); _down = _dragging = false; _ignored = true; return; // parmaklar kalkana dek dokunma sayılmaz
+                if (_dragging) DragCancel?.Invoke(); _down = _dragging = false; _ignored = true; return; // parmaklar kalkana dek dokunma sayılmaz
             }
             _pinch = 0;
             if (touches.Count == 1) { var t = touches[0]; Pointer(t.screenPosition, t.phase == TouchPhase.Began, t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled); return; }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace ZombieDefense.Sim
 {
     /// <summary>
-    /// Kahraman yolu (A*). Kapılar kahramana açıktır; sur, kule ve ev kapalıdır.
+    /// Kahraman yolu (A*). Sur kapıları kahramana açıktır; sur, yapı ve çadır kapalıdır. Kampın telinden yalnız kapıdan geçilir.
     /// Diziler baştan ayrılır; arama sırasında yalnız çağıranın listesi büyüyebilir.
     /// </summary>
     public sealed class PathFinder
@@ -25,21 +25,30 @@ namespace ZombieDefense.Sim
             if (!_g.Inside(x, y)) return false;
             int v = _g.Cells[y * _g.Width + x];
             if (v == BuildGrid.Free) return true;
+            if (v == BuildGrid.CampCell) return !_m.InTent(x, y);
             var s = _g.Find(v); return s != null && s.Gate;
+        }
+
+        private bool Camp(int x, int y) => _g.At(x, y) == BuildGrid.CampCell;
+        /// <summary>İki komşu kare arasında kampın teli var mı? Kapı doğu kenarında iki karedir.</summary>
+        private bool Fence(int ax, int ay, int bx, int by)
+        {
+            bool a = Camp(ax, ay); if (a == Camp(bx, by)) return false;
+            return ay != by || !_m.GateRow(ay) || (a ? bx - ax : ax - bx) != 1;
         }
 
         public bool LineClear(Vec2 a, Vec2 b)
         {
-            float d = Vec2.Distance(a, b); int steps = Math.Max(1, (int)Math.Ceiling(d / 0.25f));
+            float d = Vec2.Distance(a, b); int steps = Math.Max(1, (int)Math.Ceiling(d / 0.25f)), px = (int)Math.Floor(a.X), py = (int)Math.Floor(a.Y);
             for (int i = 1; i <= steps; i++)
             {
-                var p = a + (b - a) * (i / (float)steps);
-                if (!Walkable((int)Math.Floor(p.X), (int)Math.Floor(p.Y))) return false;
+                var p = a + (b - a) * (i / (float)steps); int x = (int)Math.Floor(p.X), y = (int)Math.Floor(p.Y);
+                if (!Walkable(x, y) || Fence(px, py, x, y)) return false;
+                px = x; py = y;
             }
             return true;
         }
 
-        /// <summary>Evin içinden geçilmez; eve dönüşün hedefi kapının önüdür (World.Door).</summary>
         public bool Find(Vec2 from, Vec2 to, List<Vec2> path)
         {
             path.Clear();
@@ -56,7 +65,7 @@ namespace ZombieDefense.Sim
             return true;
         }
 
-        /// <summary>Evin kapısından haritanın köşesine kahraman yolu var mı?</summary>
+        /// <summary>Kampın kapısından haritanın köşesine kahraman yolu var mı?</summary>
         public bool CanReachOutside()
         {
             var tmp = new List<Vec2>();
@@ -90,7 +99,8 @@ namespace ZombieDefense.Sim
                 {
                     int nx = cx + Dx[k], ny = cy + Dy[k];
                     if (!Walkable(nx, ny)) continue;
-                    if (k >= 4 && (!Walkable(cx + Dx[k], cy) || !Walkable(cx, cy + Dy[k]))) continue; // köşeden sızma yok
+                    if (k < 4) { if (Fence(cx, cy, nx, ny)) continue; }
+                    else if (!Walkable(nx, cy) || !Walkable(cx, ny) || Camp(cx, cy) != Camp(nx, ny) || Camp(cx, cy) != Camp(nx, cy) || Camp(cx, cy) != Camp(cx, ny)) continue; // köşeden sızma yok
                     int n = ny * w + nx, cost = _cost[c] + (k < 4 ? 10 : 14);
                     if (_stamp[n] == _run && _cost[n] <= cost) continue;
                     _stamp[n] = _run; _cost[n] = cost; _from[n] = c; Push(n, cost + H(nx, ny, gx, gy));

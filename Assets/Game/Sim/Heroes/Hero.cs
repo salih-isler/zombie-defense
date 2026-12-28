@@ -2,7 +2,8 @@ using System.Collections.Generic;
 
 namespace ZombieDefense.Sim
 {
-    public enum HeroState { Home, GoToNode, Gathering, Returning, Unloading, Exploring, ByFire, OnRoof, Down }
+    /// <summary>Home: işi yok, nöbet yerinde bekler. OnGuard: gece aynı yerde ateş eder.</summary>
+    public enum HeroState { Home, GoToNode, Gathering, Returning, Unloading, Exploring, ByFire, OnGuard, Down }
     public enum JobKind { None, Gather, Explore }
 
     public struct Job { public JobKind Kind; public NodeKind Node; public int NodeId; public Vec2 Point; }
@@ -24,14 +25,15 @@ namespace ZombieDefense.Sim
         public int DamageLevel, RateLevel, HpLevel, BagLevel;
         /// <summary>Verilen silah; None ise kendi silahını kullanır.</summary>
         public ItemKind Item;
-        public int RoofSlot = -1;
+        /// <summary>Oyuncunun seçtiği nöbet yeri: kampın içinde ya da dışarıda.</summary>
+        public Vec2 Post;
         public int PriorityTarget;
         internal readonly List<Vec2> Path = new List<Vec2>(64);
         internal Vec2 LastReveal;
         internal int PathIndex, PathVersion = -1;
 
-        /// <summary>Evin korumasında değil: zombiler saldırabilir, kendisi savunur.</summary>
-        public bool Outside => State == HeroState.GoToNode || State == HeroState.Gathering || State == HeroState.Returning || State == HeroState.Exploring;
+        /// <summary>Toplamada, keşifte ya da dönüş yolunda.</summary>
+        public bool OnJob => State == HeroState.GoToNode || State == HeroState.Gathering || State == HeroState.Returning || State == HeroState.Exploring;
         public bool Moving => State == HeroState.GoToNode || State == HeroState.Returning || State == HeroState.Exploring;
     }
 }

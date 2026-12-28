@@ -1,4 +1,4 @@
-# Zombi Ev Savunması: Oyun ve Teknik Plan
+# Zombi Kamp Savunması: Oyun ve Teknik Plan
 
 Sürüm 0.7, 25 Aralık 2026. Oyunun adı henüz geçici.
 
@@ -27,11 +27,11 @@ Sürüm 0.7, 25 Aralık 2026. Oyunun adı henüz geçici.
 | Hedef | Orta seviye telefonda 500 zombi, 60 FPS |
 | İnternet | Oyun internetsiz oynanır; yalnız reklam için gerekir |
 
-**Oyunun tek cümlesi:** Gündüz adamlarını odun, maden, av ve meyve toplamaya yolla, tezgâhta yeni silahlar araştır, hava kararmadan eve çek, gece dört yandan gelen zombileri öldürüp altın kazan, altınla evi, silahları ve adamlarını güçlendir; istersen reklam izleyip hızlan.
+**Oyunun tek cümlesi:** Gündüz adamlarını odun, maden, av ve meyve toplamaya yolla, tezgâhta yeni silahlar araştır, hava kararmadan kampa çek, gece dört yandan gelen zombileri öldürüp altın kazan, altınla kampı, silahları ve adamlarını güçlendir; istersen reklam izleyip hızlan.
 
-**Başlangıç:** Bir ev, bir tabancalı, bir kötü balta, bir kötü kazma. Etrafta sur, kule ve başka insan yok.
+**Başlangıç:** Tel örgüyle çevrili küçük bir çadır kampı, bir tabancalı, bir kötü balta, bir kötü kazma. Etrafta sur, kule ve başka insan yok.
 
-**Temel gerilim:** Altın evden en uzakta. Oyuncu her akşam "bir sefer daha yapsın mı, geri mi çağırayım?" diye düşünmeli.
+**Temel gerilim:** Altın kamptan en uzakta. Oyuncu her akşam "bir sefer daha yapsın mı, geri mi çağırayım?" diye düşünmeli.
 
 ---
 
@@ -45,7 +45,7 @@ Sürüm 0.7, 25 Aralık 2026. Oyunun adı henüz geçici.
  ░░  70 m   ░░                          ░░░░░░░░░░░░░░░░░
  ░░░░     ağaç   çalı    ağaç     kaya      ░░░░░░░░░░░░░
  ░░    meyve                                     ░░░░░░░░
- ░░         ağaç   [ EV ]   çalı    kaya    ALTIN  ░░░░░░  ← 1. gece
+ ░░         ağaç   [KAMP]   çalı    kaya    ALTIN  ░░░░░░  ← 1. gece
  ░░    tavşan                                    ░░░░░░░░
  ░░░░     çalı    ağaç     (1) yakın       ░░░░░░░░░░░░░░
  ░░░░░░      meyve           35 m       demir  ░░░░░░░░░░
@@ -54,10 +54,10 @@ Sürüm 0.7, 25 Aralık 2026. Oyunun adı henüz geçici.
           ░ sis: gidilmemiş yer     ( ) mahsur insan
 ```
 
-- Harita **160 x 120 metre**. Ev sol tarafa yakındır, sağda daha geniş alan vardır.
-- Başta evin çevresinde 30 metre açıktır, gerisi sisle örtülüdür. Kahraman gittikçe sis kalıcı olarak açılır.
+- Harita **160 x 120 metre**. Kamp sol tarafa yakındır, sağda daha geniş alan vardır.
+- Başta kampın çevresinde 30 metre açıktır, gerisi sisle örtülüdür. Kahraman gittikçe sis kalıcı olarak açılır.
 - Yakında (10–15 m) ağaç, çalı, meyve; ortada (20–35 m) kaya, demir, hayvan; uzakta (45 m) altın bulunur.
-- Zombiler harita kenarından değil, evden 45–50 metre uzaktaki ormandan çıkar. Harita büyüdü diye geceler uzamaz.
+- Zombiler harita kenarından değil, kamptan 45–50 metre uzaktaki ormandan çıkar. Harita büyüdü diye geceler uzamaz.
 
 | Gece | Sağ | Kuzey | Güney | Sol (arka) |
 |---|---|---|---|---|
@@ -74,16 +74,20 @@ Telefonda kısa oturum gerekir: bir gün-gece turu 1x hızda **10 dakikadır** v
 
 | Evre | Süre | Ne olur |
 |---|---|---|
-| Gündüz | 340 sn (hız tuşu: 1x, 2x, 5x, 10x) | Etrafı keşfet, kaynak topla, avlan, alet üret, araştır, ev ve silah geliştir |
-| Alacakaranlık | 20 sn | Işık turuncuya döner, herkes kendiliğinden eve döner; dönenler ateş başında yer ve ısınır |
-| Gece | 240 sn | Zombiler üç saldırıda gelir (%20, %30, %50), evdekiler ateş eder. Hepsi ölünce "Sabaha geç" düğmesi çıkar; zombi kaldıysa sabah olmaz |
+| Gündüz | 340 sn (hız tuşu: 1x, 2x, 5x, 10x) | Etrafı keşfet, kaynak topla, avlan, alet üret, araştır, kampı ve silahları geliştir |
+| Alacakaranlık | 20 sn | Işık turuncuya döner, herkes kendiliğinden kampa döner; dönenler ateş başında yer ve ısınır |
+| Gece | 240 sn | Zombiler üç saldırıda gelir (%20, %30, %50), nöbet yerindekiler ateş eder. Hepsi ölünce "Sabaha geç" düğmesi çıkar; zombi kaldıysa sabah olmaz |
 | Şafak | oyuncu geçer | Özet ve isteğe bağlı "2x altın" reklamı |
 
 Oyun her şafakta kaydedilir. Telefon çalarsa veya uygulama arka plana geçerse oyun durur.
 
 **Açılış menüsü:** Devam et, Yeni oyun, Çıkış (yalnız bilgisayarda). Yeni oyunda zorluk seçilir: Kolay (zombi canı ve hasarı 0,75; 40 odun, 20 taş, 10 yiyecekle başlar), Normal, Zor (can ve hasar 1,3). Zorluk kayda yazılır, sonradan değişmez.
 
-**Ayarlar:** Ana menüde ekran sarsıntısı, vuruş parlaması ve titreşim (telefonda) kapatılabilir. Ev saniyede en çok 3 kez parlar. Düğmeler en az 86 birim (360 dp yükseklikte 48 dp).
+**Görünüm:** Elde tutulmuş bir hayatta kalma defteri. Haritanın üstünde kutu yok, yalnız yazı ve simge; pencereler yırtık kâğıt, yazılar mürekkep, önemli düğmenin arkasında fırça izi. Farklı bilgi grupları (kamp, depo, aletler gibi) ince kalem çizgisiyle ayrılır. Hız düğmesinde yalnız çarpan yazar. Yeni ekranlar `Hud.Style.cs` içindeki parçalarla kurulur. Kaynaklar `Assets/Art/ARAYUZ_KAYNAKLARI.md`.
+
+**Sesler:** CC0 kayıtlar: silahlar, zombiler, ağaç ve kaya, tel örgü ve sur darbeleri, altın, düğme, gece gongu; gündüz kuş, gece cırcır böceği, yanan ateş. Kaynaklar `Assets/Art/SES_KAYNAKLARI.md`.
+
+**Ayarlar:** Ana menüde ses, ekran sarsıntısı, vuruş parlaması ve titreşim (telefonda) kapatılabilir. Tel örgü saniyede en çok 3 kez parlar. Düğmeler en az 86 birim (360 dp yükseklikte 48 dp).
 
 **Güçlenen zombiler:** 6. geceden itibaren zombilerin canı her gece %15 artar (10. gece 1,75 kat).
 
@@ -95,12 +99,15 @@ Oyun her şafakta kaydedilir. Telefon çalarsa veya uygulama arka plana geçerse
 | Seçiliyken ağaca, madene, çalıya, hayvana dokun | Oraya yolla, kendi başına topla-taşı döngüsüne girer |
 | Seçiliyken tezgâha dokun | O gün araştırma yapar |
 | Seçiliyken sisli yere dokun | Keşfe yolla |
-| Çekiç butonu | İnşa modu (Bölüm 2.6) |
-| Adam seçiliyken eve dokun | O adamı geri çağır (hava kararınca herkes kendiliğinden döner) |
+| İnşa düğmesi | Sağda inşa paneli açılır (Bölüm 2.6) |
+| Adam seçiliyken açık yere dokun | Nöbet yeri orası olur: kampın içi ya da dışı (Bölüm 2.6) |
+| Çalışan adam seçiliyken kampın içine dokun | O adamı geri çağır (hava kararınca herkes kendiliğinden döner) |
+| Çadıra, ya da kimse seçili değilken kampa dokun | Kamp penceresi: tel örgünün canı, depo, ana menü |
+| Atölye ya da depo yapısına dokun | O yapının penceresi |
 | Gece bir zombiye dokun | Öncelikli hedef yap |
 | Tek parmak sürükle / iki parmak | Kaydır / yakınlaştır |
 
-- Gece kahramanlar kendileri ateş eder; oyuncu çatıdaki yerlerini ve öncelikli hedefi seçer.
+- Gece kahramanlar kendileri ateş eder; oyuncu nöbet yerlerini ve öncelikli hedefi seçer.
 - Butonlar en az 48 dp, çentik ve kenar boşluklarına uyumlu.
 
 ### 2.4 Kahramanlar
@@ -135,13 +142,28 @@ Her kahramanın üç iş özelliği vardır (5 en iyisi). Doğru adamı doğru i
 1. Dışarıda yakalanan kahraman önce savunur, canı bitince yere düşer.
 2. Taşıdığı kaynağı kaybeder ve **ertesi gün yaralı** kalır, çalışamaz. Oyuncunun tek kahramanıysa çalışır ama yarı hızda; oyun hiçbir zaman kilitlenmez.
 3. İstenirse 5 elmas veya bir reklamla hemen iyileşir.
-4. Ev yıkılırsa o gece kaybedilir ve **aynı gece tekrar denenir**. Yükseltmeler silinmez.
+4. Kampın canı biterse o gece kaybedilir ve **aynı gece tekrar denenir**. Yükseltmeler silinmez.
 
 Kalıcı ölümü çıkardım: telefonda uzun süre emek verilen kahramanı kaybeden oyuncu genelde oyunu siler.
 
 **Adlar:** Tabancalı Kemal, Sapancı Elif, Okçu Deniz, Taşçı Hasan, Mucit Ada, Pompalı Murat. Alttaki düğmelerde yalnız ad yazar.
 
-**Karakter paneli:** "Karakterler" düğmesi sahip olunan karakterleri listeler. Her karakterin dört geliştirmesi vardır: hasar, atış hızı, can (+%8) ve çanta (+2, en çok 5 kez). Panelden eşya da verilir: **tüfek** (34 hasar, 1,2 atış/sn, 24 m; 3. seviyede, 20 odun + 25 demir + 40 altın) her karaktere verilebilir ve geri alınabilir. Geliştirmeler karakterde kalır. Eşya yalnız gündüz veya şafakta, karakter evdeyken değişir.
+**Karakter paneli:** "Karakterler" düğmesi sahip olunan karakterleri listeler. Her karakterin dört geliştirmesi vardır: hasar, atış hızı, can (+%8) ve çanta (+2, en çok 5 kez). Panelden mağazadan alınan silahlar da verilir ve geri alınır; her silah her karaktere uyar. Geliştirmeler karakterde kalır. Eşya yalnız gündüz veya şafakta, karakter evdeyken değişir.
+
+**Mağaza:** "Mağaza" düğmesi sekiz silahı listeler. Altıpatlar baştan satıştadır; ötekiler görevi bitince açılır ve açık kalır. Kapalı silahta görev ve ilerleme çubuğu, açık olanda fiyat görünür. Alışveriş gündüz veya şafakta yapılır. Sayılar `balance.json` içindeki `Items` bölümündedir.
+
+| Silah | Görev | Fiyat | Farkı |
+|---|---|---|---|
+| Altıpatlar | baştan açık | 25 altın | Ucuz, sert vurur |
+| Arbalet | 250 odun topla | 60 odun, 30 altın | Sersemletir |
+| Tüfek | 4 gece hayatta kal | 25 demir, 40 altın | 24 m menzil |
+| Pompalı tüfek | 25 zombi öldür | 20 odun, 45 altın | Yakındaki kümeyi vurur |
+| Hafif makineli | 100 zombi öldür | 20 demir, 90 altın | Çok hızlı atar |
+| Bombaatar | Kan ayını atlat | 30 demir, 130 altın | 3 m alanı patlatır |
+| Keskin nişancı | 8 gece hayatta kal | 40 demir, 150 altın | 36 m menzil, 150 hasar |
+| Ağır makineli | 300 zombi öldür | 80 demir, 320 altın | Sürüyü biçer |
+
+Kaybedilen gece sayılmaz. Robot ölçümü (12 oyun): mağazasız 13. gecede tıkanan oyuncu, mağazayla 16. geceyi geçiyor.
 
 **Çanta ve can barı:** Her karakterin çanta kapasitesi vardır (çoğu 10, Taşçı 14, Pompalı 12, Mucit 8). Demir çantada 1,25, altın 2 yer kaplar; aşağıdaki "Yük" sütunu 10'luk çanta içindir. Çantada yük varken baş üstünde yeşil bar görünür, boşalınca kaybolur. Can barı (kırmızı) yalnız can eksikken, yeşil barın üstünde görünür.
 
@@ -170,8 +192,8 @@ Bir kahramanın bir günde topladığı (yol dahil):
 | Kaynak | Nereden | Kullanımı |
 |---|---|---|
 | Odun | Ağaç kesme | İnşaat, onarım, **ateş** |
-| Taş | Kaya | Ev, alet, kule, sur |
-| Demir | Demir madeni | Demir ve çelik alet, araştırma, demir sur, üst seviye ev |
+| Taş | Kaya | Kamp, alet, atölye, depo, kule, sur |
+| Demir | Demir madeni | Demir ve çelik alet, araştırma, demir sur, üst seviye kamp |
 | Altın | Altın madeni, zombiler | Silah, karakter, taret |
 | Yiyecek | Çalı, meyve ağacı, hayvan | Akşam yemeği |
 
@@ -185,36 +207,57 @@ Bir kahramanın bir günde topladığı (yol dahil):
 
 **Zengin damar:** Maden her 5 gecede bir 2,2 kat değerli altın verir. Yoksa ilerleyen gecelerde zombi altını madeni gereksiz kılar ve "uzağa gitme riski" kaybolur.
 
-### 2.6 Ev ve serbest inşa
+### 2.6 Kamp ve serbest inşa
 
-**Ev:** Tek katlı, üstü açık: içerideki depo yığınları ve adamlar hep görünür. İçerisi tek açık alandır; tek bölme kuzeybatı köşedeki alçak duvarlı **hazine odasıdır** (altın, demir, sandık). Üç alet deposu vardır: balta rafı, kazma rafı ve üretim tezgâhı; raflar boştaki aletleri gösterir. Kahramanlar gece duvarların üstündeki küçük nöbet platformlarında durur: dört köşe, doğu ve batı ortası. (Belgede "çatı" geçen yerler bu platformlardır.) Oyuncu kahramanı sürükleyip yerini değiştirir.
+**Kamp:** Ortada ev yoktur. 8 x 8 metrelik toprak bir alan demir direkli tel örgüyle ve üstünden dönen dikenli telle çevrilidir. İçinde yalnız dört çadır vardır. Doğudaki kapı biri geçerken kendiliğinden açılır; telden başka yerden geçilmez. Ateş kapının hemen dışında yanar.
 
-| Ev seviyesi | Can | Depo (her kaynaktan) | Bedel | En erken gece |
+**Nöbet yeri:** Her karakterin bir nöbet yeri vardır. Oyuncu karakteri seçip yere dokunur; bayrak oraya saplanır ve silahın menzili halka olarak görünür.
+
+- **Kampın içi:** Zombiler tele vurur, karaktere ulaşamaz.
+- **Dışarısı:** Sisin açık olduğu, yol bulunan her yer seçilebilir. Orada zombiler karaktere saldırır; düşerse sabah kampta yaralı uyanır.
+- Çalışan karakter işini bırakmaz, akşam yerine geçer. Gece de yer değiştirilebilir. İki karakter aynı noktada durmaz. Yer kayda yazılır.
+
+| Kamp seviyesi | Can | Depo (her kaynaktan) | Bedel | En erken gece |
 |---|---|---|---|---|
 | 1 | 500 | 120 | başlangıç | 1 |
 | 2 | 900 | 250 | 100 odun, 20 altın | 3 |
 | 3 | 1.300 | 600 | 150 odun, 100 taş, 80 altın | 8 |
 | 4 | 1.700 | 1.500 | 200 odun, 100 taş, 60 demir, 450 altın | 16 |
 
-Ev seviye atladıkça yükselmez; malzemesi değişir. Altın ve elmas depo sınırına girmez.
+Depo yapıları bu yere eklenir. Altın ve elmas depo sınırına girmez.
 
-**Can puanı:** 0 olursa gece kaybedilir. Can çubuğu evin üstünde ve ekranın tepesindedir. Hasar ertesi güne kalır: 5 odun 50 can onarır, her şafakta %20 kendiliğinden düzelir.
+**Can puanı:** 0 olursa gece kaybedilir. Tel örgünün canıdır, çubuğu ekranın tepesindedir. Hasar ertesi güne kalır: 5 odun 50 can onarır, her şafakta %20 kendiliğinden düzelir.
 
-**Başlangıçta ev çıplaktır.** Sur, kule ve tuzak yoktur, hazır yerleri de yoktur. İlk geceler yalnız çatıdaki tabancayla geçer. Sur 3., kule 4., tuzak 5. oyuncu seviyesinde açılır; oyuncu hepsini kendi tasarımına göre yerleştirir.
+**Başlangıçta kampın çevresi boştur.** Sur, kule ve tuzak yoktur, hazır yerleri de yoktur. İlk geceler yalnız telin ardındaki tabancayla geçer. Sur 3., kule 4., tuzak 5. oyuncu seviyesinde açılır; oyuncu hepsini kendi tasarımına göre yerleştirir.
 
 **İnşa modu** (gündüz ve şafakta; oyun bu sırada durur)
 
-1. Çekiç butonuna dokun. Zeminde 1 metrelik kareler belirir, kamera hafifçe yukarı kalkar.
-2. **Sur:** Parmağını sürükle, sur parçaları yol boyunca kendiliğinden dizilir ve köşeler birleşir. Toplam bedel parmağının üstünde yazar.
-3. **Kule, tuzak:** Alttan seç, haritaya sürükle. Yeşil hayalet uygun, kırmızı uygun değil demektir. Kulenin menzili daire olarak görünür.
-4. Onay düğmesine bas; yapı parça parça yerine oturur, toz kalkar, hafif titreşim olur.
-5. Son hamleyi **geri al** düğmesi her zaman ekrandadır.
+1. İnşa düğmesine dokun. Zeminde 1 metrelik kareler belirir, kamera hafifçe yukarı kalkar, sağda **inşa paneli** açılır.
+2. Panelde üç açılır başlık vardır: **Duvar, Atölye, Depo**. Aynı anda biri açıktır; altında yapıların simgesi, adı ve bedeli durur. Kapalı olan açılacağı seviyeyi yazar.
+3. Yapıya **dokununca bilgi kartı** çıkar: ne işe yaradığı, canı, etkisi, bedeli, kaç tane kurulduğu.
+4. Yapıyı **tutup haritaya sürükle**: yapının kendisi parmağı izler, altındaki zemin uygunsa yeşil, değilse kırmızıdır. **Bırakınca kurulur.** Panelin üstüne geri bırakmak vazgeçmektir.
+5. **Sur** tek tek sürüklenebilir ya da panelde seçiliyken haritada parmakla yol çizilir; parçalar dizilir, köşeler birleşir, bedel üstte yazar, parmak kalkınca kurulur.
+6. **Kapı** boş yere ya da kurulu bir surun üstüne bırakılır; ikincisinde o parça kapı olur.
+7. Kurulu yapı tutulup sürüklenerek taşınır. **Geri al** her zaman sol alttadır.
+
+| Başlık | Yapı | Seviye | Bedel | Can | Etkisi | En çok |
+|---|---|---|---|---|---|---|
+| Atölye | Alet tezgâhı | 1 | 10 odun | 200 | Balta ve kazma üretilir | 1 |
+| | Bileme taşı | 2 | 15 odun, 20 taş | 200 | Herkes %10 hızlı toplar | 1 |
+| | Silah tezgâhı | 3 | 30 odun, 20 taş, 25 altın | 200 | Herkes %10 sert vurur | 1 |
+| Depo | Odunluk | 1 | 25 odun | 150 | +150 odun yeri | 3 |
+| | Taş ambarı | 1 | 15 odun, 15 taş | 150 | +150 taş yeri | 3 |
+| | Demir deposu | 2 | 15 odun, 20 taş | 150 | +150 demir yeri | 3 |
+| | Kiler | 1 | 25 odun | 150 | +150 yiyecek yeri | 3 |
+
+Atölye ve depo yapıları kampın dışına kurulur, kapının ve ateşin önüne kurulmaz. Zombiler yollarına çıkanı kırar: yıkılan deponun yeri gider ama içindeki malzeme kaybolmaz. Depolar gerçekten doldukça dolu görünür.
 
 **Kurulmuş yapıya dokununca** küçük bir menü açılır:
 
 | Yapı | Seçenekler |
 |---|---|
 | Sur parçası | Yükselt, onar, kapıya çevir, taşı, yık |
+| Atölye, depo | Onar, taşı, yık (alet tezgâhında ayrıca üretim) |
 | Kule | Taret tak veya değiştir, tareti yükselt, onar, taşı, yık |
 | Tuzak | Onar, taşı, yık |
 
@@ -222,7 +265,7 @@ Ev seviye atladıkça yükselmez; malzemesi değişir. Altın ve elmas depo sın
 - "Hepsini onar" ve "bütün parçaları yükselt" düğmeleri var; tek tek dokunmak gerekmez.
 - Gece kuleye dokunmak menzilini gösterir ve öncelikli hedef verdirir.
 
-**Sur parçası** 2 metredir. Evi 24 x 24 metre çevirmek 48 parça tutar.
+**Sur parçası** 2 metredir. Kampı 24 x 24 metre çevirmek 48 parça tutar.
 
 | Sur | Can | Bir parça | 48 parça |
 |---|---|---|---|
@@ -243,10 +286,10 @@ Ev seviye atladıkça yükselmez; malzemesi değişir. Altın ve elmas depo sın
 
 | Olası sorun | Çözüm |
 |---|---|
-| Oyuncu evi tamamen kapatır | Serbest. Zombiler en zayıf parçaya saldırır. Kapı yoksa oyun uyarır, çünkü kahramanlar çıkamaz |
+| Oyuncu kampı tamamen kapatır | Serbest. Zombiler en zayıf parçaya saldırır. Kapı yoksa oyun uyarır, çünkü kahramanlar çıkamaz |
 | Uzun labirentle zombiyi sonsuza dek dolaştırır | Yol çok uzarsa zombi dolaşmaz, suru kırar |
 | Kule arkadaki şeyi gizler | Kuleler arasında en az 1 metre boşluk, gizlenen zombiye kırmızı siluet |
-| Çok uzağa inşa edilir | İnşa alanı evden 18 metreyle başlar, oyuncu seviyesiyle 30 metreye çıkar |
+| Çok uzağa inşa edilir | İnşa alanı kamptan 18 metreyle başlar, oyuncu seviyesiyle 30 metreye çıkar |
 | Telefon zorlanır | En çok 150 sur parçası; hepsi toplu çizilir |
 
 Kapılar gündüz kahramana kendiliğinden açılır, alacakaranlıkta kapanır.
@@ -279,10 +322,10 @@ Kahramanlar tuzaklardan etkilenmez.
 
 | Tür | İlk gece | Pay | Can | Hız | Altın | Davranış | En iyi çözüm |
 |---|---|---|---|---|---|---|---|
-| Yürüyen | 1 | kalan | 40 | 1,5 m/sn | 1 | Eve yürür, sur varsa yığılır | Her şey |
+| Yürüyen | 1 | kalan | 40 | 1,5 m/sn | 1 | Kampa yürür, sur varsa yığılır | Her şey |
 | Koşan | 4 | %15 | 25 | 4,2 m/sn | 2 | Dışarıda kalanı yakalar | Sapan, ayı kapanı |
-| Zıplayan | 7 | %10 | 30 | 2,5 m/sn | 2 | **Surun üstünden atlar**, eve saldırır | Tabanca, makineli |
-| Tüküren | 11 | %8 | 35 | 1,3 m/sn | 3 | 12 m'den **sura, kulelere ve çatıya** asit atar | Yay, ağır top |
+| Zıplayan | 7 | %10 | 30 | 2,5 m/sn | 2 | **Surun üstünden atlar**, tele saldırır | Tabanca, makineli |
+| Tüküren | 11 | %8 | 35 | 1,3 m/sn | 3 | 12 m'den **sura, kulelere ve nöbettekilere** asit atar | Yay, ağır top |
 | Zırhlı | 14 | %10 | 160 | 1,2 m/sn | 4 | Zayıf vuruşlardan az etkilenir | Taş, pompalı, alev |
 
 - Zıplayan atlamadan önce yarım saniye çömelir; oyuncu tehlikeyi okuyabilir.
@@ -321,7 +364,7 @@ Sahnedeki zombi sınırı telefona göre değişir (Bölüm 5.4). Fazlası öld�
 
 Miktarlar Bölüm 2.8'deki tablolarda.
 
-- Zombi ölünce para fırlar, yerde bir kez seker, yaklaşık yarım saniye sonra **kendiliğinden** üstteki altın sayacına uçar `[VARSAYIM]`. Oyuncu elle toplamaz: kahramanlar gece evde ve telefonda yüzlerce paraya dokunmak yorucu olur.
+- Zombi ölünce para fırlar, yerde bir kez seker, yaklaşık yarım saniye sonra **kendiliğinden** üstteki altın sayacına uçar `[VARSAYIM]`. Oyuncu elle toplamaz: kahramanlar gece nöbette ve telefonda yüzlerce paraya dokunmak yorucu olur.
 - Sayaç zıplar, kısa bir şıngırtı çalar. Art arda gelen paralarda ses hafifçe incelir.
 - Altın, zombi öldüğü anda cüzdana yazılır. Uçan para yalnızca görüntüdür; uygulama kapansa da kaybolmaz.
 - Boss ölünce altın büyük bir saçılmayla patlar.
@@ -375,7 +418,7 @@ Her kahramanın 10 seviyesi var.
 
 ### 2.12 Teknoloji tezgâhı
 
-Tezgâh evin içindedir. Yeni silahlar, taretler ve aletler burada açılır. Bilimi yüksek kahraman çalışınca iş hızlanır.
+Araştırma tezgâhı atölye yapılarından biri olacak (Aşama 5). Taretler ve aletler burada açılır; silahlar mağazaya taşındı (2.4), aşağıdaki silah satırları geçersizdir. Bilimi yüksek kahraman çalışınca iş hızlanır.
 
 **Nasıl işler?**
 1. 3. gün 30 odun ve 20 taşla tezgâh kurulur.
@@ -383,7 +426,7 @@ Tezgâh evin içindedir. Yeni silahlar, taretler ve aletler burada açılır. Bi
 3. Kahraman günde `2 x Bilim` puan üretir, karakter seviyesi başına +%10. Tabancalı 2, Mucit 10 puanla başlar.
 4. Puan dolunca araştırma açılır; yarım kalan araştırma kaybolmaz.
 
-Evin üstü açık olduğu için Mucit içeride çalışırken görünür.
+Mucit tezgâhın başında çalışırken görünür.
 
 | Aşama | Araştırma | Puan | Ne açar |
 |---|---|---|---|
@@ -398,7 +441,7 @@ Evin üstü açık olduğu için Mucit içeride çalışırken görünür.
 | **3. Laboratuvar** (15. gece) | El bombası | 28 | Taşçı için yeni silah |
 | | Alev tareti | 30 | Taret |
 | | Çelik aletler | 24 | Çelik balta ve kazma üretimi |
-| | Demir takviye | 30 | Ev ve sur canı +%25 |
+| | Demir takviye | 30 | Tel örgü ve sur canı +%25 |
 | **4. İleri teknoloji** (20. gece) | Ağır top | 40 | Taret |
 | | Keskin nişancı tüfeği | 44 | Sapancı için yeni silah |
 | | Kamyonet | 50 | Günde bir kez uzaktan toplu yük getirir |
@@ -412,7 +455,7 @@ Evin üstü açık olduğu için Mucit içeride çalışırken görünür.
 
 ### 2.13 Ateş, ısınma ve yemek
 
-Ateş, evin hemen yanındadır; oyuncu inşa modunda yerini değiştirebilir. Bu sistem oyunu zorlaştırmak için değil, **akşamları sıcak bir an** yaratmak için var. Bu yüzden kimse açlıktan veya soğuktan ölmez.
+Ateş, kamp kapısının hemen dışındadır. Bu sistem oyunu zorlaştırmak için değil, **akşamları sıcak bir an** yaratmak için var. Bu yüzden kimse açlıktan veya soğuktan ölmez.
 
 | | Yapılırsa | Yapılmazsa |
 |---|---|---|
@@ -422,7 +465,7 @@ Ateş, evin hemen yanındadır; oyuncu inşa modunda yerini değiştirebilir. Bu
 
 - **Soğuk geceler (12–14 ve 22–24):** Kar yağar, ateş 18 odun ister, meyve biter. Av ve odun stoku önem kazanır. Oyuncu iki gün önceden uyarılır.
 - Odun yetiyorsa ateş kendiliğinden yanar; oyuncu her akşam buton aramaz.
-- Alacakaranlıkta eve dönenler ateşin çevresine oturur, elini ısıtır, yemek yer, sonra çatıya çıkar.
+- Alacakaranlıkta kampa dönenler ateşin çevresine oturur, elini ısıtır, yemek yer, sonra nöbet yerine geçer.
 
 ### 2.14 Oyuncu seviyesi
 
@@ -448,14 +491,14 @@ Bir zombinin XP'si altınıyla aynıdır: yürüyen 1, koşan 2, zıplayan 2, t�
 
 - Reklam XP vermediği için reklam izleyen, sınırları izlemeyenden önce açamaz. Altınla hızlanır ama oyunu atlayamaz.
 - Kaybedilen gecede öldürülen zombilerin XP'si kalır.
-- Karakter sınırı doluyken mahsur biri bulunursa kaybolmaz: haritada işaretlenir ve yer açılınca eve gelir.
+- Karakter sınırı doluyken mahsur biri bulunursa kaybolmaz: haritada işaretlenir ve yer açılınca kampa gelir.
 - Seviye atlayınca ekranda kısa bir kutlama ve açılan şey gösterilir.
 
 Oyuncu seviyesi ile **karakter seviyesi** (Bölüm 2.11, altınla alınır) farklı şeylerdir. Ekranda biri yıldız, diğeri ok simgesiyle gösterilir.
 
 ### 2.15 Depo ve aletler
 
-Depo evin içindedir. Bütün kaynaklar ve aletler orada durur. Eve dokununca raflarıyla birlikte açılır; toplanan malzeme rafta gerçekten çoğalır.
+Kampın kendi depo yeri vardır; daha fazlası için kampın dışına odunluk, taş ambarı, demir deposu ve kiler kurulur (Bölüm 2.6). Miktarlar ekranda ve kamp penceresinde yazar, kurulan depolar doldukça dolu görünür. Boştaki aletler alet tezgâhının tahtasında asılıdır.
 
 **Alet kuralı:** Bir alet aynı anda bir kişinindir. Başlangıçta 1 kötü balta ve 1 kötü kazma vardır, yani iki kişi birlikte odun kesecekse ikinci balta üretilmelidir. İşe yollanan kahraman uygun en iyi boş aleti depodan kendisi alır, dönünce geri bırakır.
 
@@ -466,7 +509,7 @@ Depo evin içindedir. Bütün kaynaklar ve aletler orada durur. Eve dokununca ra
 | Demir | 1,9x | 10 odun, 12 demir | Araştırma: Demir aletler |
 | Çelik | 2,5x | 15 odun, 25 demir | Araştırma: Çelik aletler |
 
-- Üretim depo ekranından yapılır, 10 saniye sürer. Eski alet yenisine dönüştürülebilir, malzemesinin yarısı düşülür.
+- Üretim için alet tezgâhı kurulmalıdır; tezgâha dokununca yapılır, 10 saniye sürer. Eski alet yenisine dönüştürülebilir, malzemesinin yarısı düşülür.
 - Aletler kırılmaz `[VARSAYIM]`. Telefonda sürekli alet onarmak keyifsiz bir iştir.
 - Aleti olmayan kahraman boş kalmaz: meyve toplar, avlanır, keşfeder veya araştırır.
 - Aletin seviyesi elde görünür: taş uçlu, demir, parlak çelik.
@@ -482,7 +525,7 @@ Sabahları kahraman sisli bölgelere yollanır. Haritada yalnız **3** insan var
 | 3 | **Okçu** | 95 m, gizli | Ağaçlara saplı oklar izlenir, sonunda mağara vardır | En uzun menzil, en iyi avcı |
 
 - İpuçları sırayla çıkar: Mucit'inki 5. sabahtan, Okçu'nunki 8. sabahtan sonra. Dikkatli oyuncu ipucu olmadan da daha erken bulabilir.
-- Bulununca küçük bir an yaşanır: kahraman elini uzatır, kişi ayağa kalkar, birlikte eve koşarlar. Gizli ikisinin başında birkaç gündüz zombisi olur.
+- Bulununca küçük bir an yaşanır: kahraman elini uzatır, kişi ayağa kalkar, birlikte kampa koşarlar. Gizli ikisinin başında birkaç gündüz zombisi olur.
 - 95 metre gidiş yaklaşık 24 saniye sürer; dönüşü hesaba katmayan oyuncu akşama yakalanır.
 - Keşifte ayrıca küçük sandıklar (odun, demir, biraz altın) bulunur; insan bitince de keşfin anlamı kalır.
 - Yerler her yeni oyunda birkaç hazır noktadan seçilir `[VARSAYIM]`.
@@ -547,7 +590,7 @@ Evet, yönteme dair sonucu geçerli. Godot'ta 2.000 zombide "her zombi ayrı nes
 |---|---|---|
 | Ücretsiz kaynak | Öldürülen zombi, maden | Günlük görev (15/gün), her boss (20) |
 | Reklamla | O gece düşen altın 2x, tüccar | Elmas sandığı |
-| Harcanır | Silah ve karakter seviyesi, yeni kahraman, ev, kule, taret, sur | Özel kahraman, anında iyileşme, kostüm |
+| Harcanır | Silah ve karakter seviyesi, yeni kahraman, kamp, kule, taret, sur | Özel kahraman, anında iyileşme, kostüm |
 
 ### 4.3 Reklam yerleri
 
@@ -559,7 +602,7 @@ Evet, yönteme dair sonucu geçerli. Godot'ta 2.000 zombide "her zombi ayrı nes
 | **Çalışkan gün** | O gün toplama hızı 2x | Günde 3 | Plan yapan oyuncuya |
 | **İlham** | O gün araştırma puanı 1,5x | Oyun gününde 1 | Yeni silahı bekleyen oyuncuya |
 | **Yaralıyı iyileştir** | Kahraman hemen döner | Yaralı başına 1 | Hatanın telafisi |
-| **Son direniş** | Yıkılan ev %50 canla kalkar | Gecede 1 | En güçlü istek anı |
+| **Son direniş** | Yıkılan kamp %50 canla kalkar | Gecede 1 | En güçlü istek anı |
 | **Çevrimdışı kazanç 2x** | Yokken toplananın iki katı | Girişte 1 | Geri dönüşü ödüllendirir |
 
 Çevrimdışı kazanç: kahramanlar oyuncu yokken normal hızın %10'uyla çalışır, en çok 4 saat birikir.
@@ -573,7 +616,7 @@ Evet, yönteme dair sonucu geçerli. Godot'ta 2.000 zombide "her zombi ayrı nes
 
 Elmasta hız farkı 2 kat. (Boss elması ikisinde de aynı, tabloya katılmadı.)
 
-**Altın, 30 gecelik simülasyon.** Varsayım: bir kahraman hep altın kazar, oyuncu her gün en ucuz yükseltmeyi alır, silah, karakter, ev, kule ve taret satın alır.
+**Altın, 30 gecelik simülasyon.** Varsayım: bir kahraman hep altın kazar, oyuncu her gün en ucuz yükseltmeyi alır, silah, karakter, kamp, kule ve taret satın alır.
 
 | Geceye kadar toplam altın | 5 | 10 | 15 | 20 | 25 | 30 |
 |---|---|---|---|---|---|---|
@@ -589,7 +632,7 @@ Elmasta hız farkı 2 kat. (Boss elması ikisinde de aynı, tabloya katılmadı.
 - Bu listedeki her şey toplam ~73.000 altın. Reklamsız oyuncu 30. geceye 8 kulesi dolu, gelişimin yaklaşık yarısını almış girer. Reklamlı oyuncu neredeyse hepsini alır.
 - 30. gece reklamsız oyuncuda 90 saniyeyi biraz aşıyor; son boss gecesi için uygun.
 
-**Simülasyonun bilmedikleri:** Ateş gücü dört yöne bölünmüyor, zombilerin eve verdiği hasar hesaplanmıyor, oyuncunun kurduğu düzen, sur, tuzak, Pompalı, özellikler, yemek, ateş ve araştırmayla açılan silahlar yok. Yani "reklamsız bitirilebilir" henüz **hedef**, kanıt değil. Aşama 4 ve 5'te gerçek oyun kurallarıyla ölçeceğiz.
+**Simülasyonun bilmedikleri:** Ateş gücü dört yöne bölünmüyor, zombilerin kampa verdiği hasar hesaplanmıyor, oyuncunun kurduğu düzen, sur, tuzak, Pompalı, özellikler, yemek, ateş ve araştırmayla açılan silahlar yok. Yani "reklamsız bitirilebilir" henüz **hedef**, kanıt değil. Aşama 4 ve 5'te gerçek oyun kurallarıyla ölçeceğiz.
 
 ### 4.5 Teknik kurulum
 
@@ -634,8 +677,8 @@ Konum, hız, can ve animasyon zamanı ayrı dizilerde durur. Oyun sırasında be
 Saniyede 30 adım; çizim iki adım arasını yumuşatır.
 
 1. **Uzamsal ızgara:** Her zombi yalnız yakınındaki hücrelere bakar.
-2. **Akış alanı:** Eve giden yol bütün zombiler için bir kez hesaplanır. Sur parçaları geçilmez değil, **canına göre pahalı** yoldur; sürü böylece açıklığı arar, yol çok uzarsa en zayıf parçayı kırar. Yapı kurulunca veya yıkılınca hesap birkaç kareye bölünerek yenilenir.
-3. **Hedef:** 8 metre içinde dışarıda kahraman varsa ona, yoksa eve yürür. Sur parçası yıkılınca yol yenilenir ve sürü gediğe akar. Zıplayan suru yok sayar, tüküren menzile girince durur.
+2. **Akış alanı:** Kampa giden yol bütün zombiler için bir kez hesaplanır. Sur parçaları geçilmez değil, **canına göre pahalı** yoldur; sürü böylece açıklığı arar, yol çok uzarsa en zayıf parçayı kırar. Yapı kurulunca veya yıkılınca hesap birkaç kareye bölünerek yenilenir.
+3. **Hedef:** 8 metre içinde dışarıda kahraman varsa ona, yoksa kampa yürür. Sur parçası yıkılınca yol yenilenir ve sürü gediğe akar. Zıplayan suru yok sayar, tüküren menzile girince durur.
 4. **İtişme:** Kalabalık iç içe geçmez, surda yığılır.
 5. **Saldırı, hasar, ölüm.**
 
@@ -646,12 +689,12 @@ Ağır döngüler ham bellek üzerinde çalışan sade fonksiyonlar olarak yazı
 - Animasyonlar önceden dokuya kaydedilir (**VAT**), GPU oynatır. Zombide iskelet hesabı olmaz.
 - Zombiler gruplar hâlinde `RenderMeshInstanced` ile çizilir. Daha hızlı olabilecek "indirect" yöntem bazı eski Android ekran kartlarında sorun çıkarabildiği için ilk tercih değil.
 - Model: yakın 600, uzak 250 üçgen. Tek materyal, tek doku atlası, saydamlık yok.
-- Zombi gölgesi basit lekedir. Gerçek gölge yalnız ev ve kahramanlarda.
+- Zombi gölgesi basit lekedir. Gerçek gölge yalnız kamp ve kahramanlarda.
 - 3 gövde, renk ve boy farkı, farklı başlangıç karesi ile kopya görüntüsü kırılır.
 - En çok 150 ceset kalır, eskiler toprağa gömülür.
 - Her zombi türü ayrı toplu çizim grubudur. Zıplama yüksekliği ve tuzakta kalma dizide birer değerdir; asit, mermi sistemiyle aynı yapıyı kullanır.
 - Boss tek olduğu için gerçek iskelet, ayrıntılı model ve gerçek gölge alır.
-- Kırmızı siluet yalnız evin arkasındaki zombilere uygulanır; bütün sürüyü iki kez çizmeyiz.
+- Kırmızı siluet yalnız çadır ve yapıların arkasındaki zombilere uygulanır; bütün sürüyü iki kez çizmeyiz.
 - **Altın paralar** da nesne değil dizi satırıdır, tek seferde toplu çizilir. Ekranda en çok 200 para olur; sınır aşılınca yakın ölümler tek büyük paraya birleşir. Para sesi saniyede en çok 12 kez çalar.
 
 ### 5.4 Hedefler (Aşama 1'de telefonda doğrulanacak)
@@ -706,7 +749,7 @@ En çok 6 kahraman olduğu için gerçek iskelet ve Animator kullanılır.
 | Maden | Ağır kazma salınımı, vuruşta sekme ve kıvılcım, kaya kademe kademe küçülür |
 | Çalı ve meyve | Çömelme, elle toplama, sepete koyma; dal geri yaylanır |
 | Av | Eğilerek yaklaşma, yayı yavaş germe, atış; hayvan yumuşakça yere yatar, kan gösterilmez |
-| Taşıma | Yük sırtta sallanır, adım kısalır; ev önünde indirip doğrulur |
+| Taşıma | Yük sırtta sallanır, adım kısalır; kamp kapısında indirip doğrulur |
 | Tezgâh | Eğilip çalışma, çekiç, aleti kaldırıp inceleme, buluşta sevinme |
 | Ateş başı | Odun atma, oturma, el ısıtma, yemek yeme |
 | Hayvanlar | Otlama, başını kaldırıp dinleme, ürkme, kaçış |
@@ -750,10 +793,9 @@ Assets/
 │  │  ├─ Heroes/    Hero, HeroStateMachine
 │  │  ├─ Combat/    Weapon, ProjectileStore, HitQuery
 │  │  ├─ Economy/   Wallet, CoinDrops, WeaponUpgrades, HeroLevels, OfflineIncome, RewardLimits
-│  │  ├─ Building/  BuildGrid, PlacementRules, UndoStack
+│  │  ├─ Building/  BuildGrid, Builder, PlacementRules, PathFinder
 │  │  ├─ Player/    PlayerLevel, Xp, UnitLimits
-│  │  ├─ World/     FogOfWar, Survivors, Tools, Storage, Gathering, Animals, Research, Campfire, Food, ColdNights
-│  │  └─ House/     House, RoofSlot, WallSegment, Tower, Turret, Trap
+│  │  └─ World/     FogOfWar, Survivors, Tools, Storage, Gathering, Animals, Research, Campfire, Food, ColdNights
 │  ├─ View/       ZombieRenderer, HeroView, CoinRenderer, EffectsPool, CameraRig
 │  ├─ Ads/        IRewardedAds, AdMobAds, FakeAds, Consent
 │  ├─ UI/         HUD, yükseltme, şafak özeti, sandık
@@ -777,7 +819,7 @@ Bekle → HayvanıİzleVur → Taşı → EveDön
 Bekle → TezgâhaGit → Araştır
 Bekle → Keşfet → (MahsurBul → BirlikteDön)
 Akşam: EveDön → AteşBaşı → Çatı
-Her durumdan:  "Eve çağır" → EveDön → AtışYerineGeç
+Her durumdan:  "Geri çağır" → KampaDön → NöbetYerineGeç
                zombi yakın → Savun → Düştü → Yaralı → İyileşti
 ```
 
@@ -788,7 +830,7 @@ Her durumdan:  "Eve çağır" → EveDön → AtışYerineGeç
 | İhtiyaç | Kaynak | Not |
 |---|---|---|
 | İnsan ve zombi animasyonu | Mixamo | Ücretsiz Adobe hesabı ister; oyunda ticari kullanım serbest, ham dosyaları dağıtmak yasak |
-| Low-poly model, doğa, ev, hayvan | Quaternius, Kenney | Genelde CC0; lisansı indirirken kontrol edeceğiz |
+| Low-poly model, doğa, kamp, hayvan | Quaternius, Kenney | Genelde CC0; lisansı indirirken kontrol edeceğiz |
 | İş animasyonları | Mixamo + kendi düzenlemelerimiz | Balta, kazma, oturma gibi klipleri Aşama 3'te arayacağız; eksik olanı kodla veya Blender'da tamamlarız |
 | Ses | Kenney, Freesound | Freesound'da her sesin lisansı ayrı, reklamlı oyunda ticari izin şart |
 
@@ -800,19 +842,19 @@ Mixamo dosyaları herkese açık GitHub deposuna konmamalı. Asset gelene kadar 
 
 | Aşama | Yapılacak | Bitti sayılması için |
 |---|---|---|
-| **0. İskelet** | Unity projesi, klasörler, kamera, zemin, kutulardan ev, serbestçe konabilen deneme kulesi, FPS göstergesi, Android çıktısı | APK **senin telefonunda** açılıyor, kule parmakla rahat yerleştiriliyor |
+| **0. İskelet** | Unity projesi, klasörler, kamera, zemin, kutulardan kamp, serbestçe konabilen deneme kulesi, FPS göstergesi, Android çıktısı | APK **senin telefonunda** açılıyor, kule parmakla rahat yerleştiriliyor |
 | **1. Sürü** | Simülasyon, VAT, toplu çizim | 500 zombi, orta telefonda **15 dakika sonra** 60 FPS |
 | **2. Kahraman ve ateş** | Dokunmatik, hareket, nişan, tabanca | Tek kahramanla ateş etmek tatmin edici |
 | **3. Kaynak** | Ağaç kesme, maden, çalı ve meyve, taşıma, **balta-kazma, depo**, yumuşaklık kuralları | Kahraman kendi başına çalışıyor ve **izlemesi keyifli** |
-| **4. Gece-gündüz** | Evreler, yürüyen ve koşan zombi, ev canı, altın ve **XP**, **inşa modu ile ahşap sur**, keşif ve Sapancı, ateş başı, eve çağırma, yaralanma | **Baştan sona oynanan ilk sürüm** |
-| **5. Ekonomi** | Silah ve karakter yükseltme, oyuncu seviyesi sınırları, ev seviyeleri, kule ve makineli taret, tezgâh ve 1. aşama araştırmalar, yemek, özellikler, elmas, kayıt, **sahte reklamlar** | Simülasyonda reklam avantajı 1,6–2 kat arasında |
+| **4. Gece-gündüz** | Evreler, yürüyen ve koşan zombi, kamp canı, altın ve **XP**, **inşa modu ile ahşap sur**, keşif ve Sapancı, ateş başı, kampa çağırma, yaralanma | **Baştan sona oynanan ilk sürüm** |
+| **5. Ekonomi** | Silah ve karakter yükseltme, oyuncu seviyesi sınırları, kamp seviyeleri, kule ve makineli taret, tezgâh ve 1. aşama araştırmalar, yemek, özellikler, elmas, kayıt, **sahte reklamlar** | Simülasyonda reklam avantajı 1,6–2 kat arasında |
 | **6. Gerçek reklam** | AdMob, onay ekranı, sınırlar | Test reklamları bütün yerlerde doğru ödül veriyor |
 | **7. İçerik** | Zıplayan, tüküren, zırhlı, 3 boss, Mucit ve Okçu keşfi, avcılık, soğuk geceler, kalan araştırmalar, bütün taretler, tuzaklar, silahlar, 30 gece | 30. gece oynanabiliyor |
 | **8. Yayın** | Ses, eğitim, mağaza sayfası, kapalı test | Google Play'de yayında |
 
 Sahte reklamlar Aşama 5'te geldiği için ekonomiyi AdMob hesabı beklemeden deneyebiliriz. Aşama 4 sonunda durup "Reklam olmadan da eğlenceli mi?" diye bakacağız.
 
-**İlk sürümde yok:** çok oyunculu, sıralama, uygulama içi satın alma, birden fazla harita, eve kat çıkma.
+**İlk sürümde yok:** çok oyunculu, sıralama, uygulama içi satın alma, birden fazla harita.
 
 ---
 

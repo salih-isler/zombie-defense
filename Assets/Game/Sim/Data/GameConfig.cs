@@ -10,12 +10,18 @@ namespace ZombieDefense.Sim
     public enum ZombieKind { Walker, Runner, Jumper, Spitter, Armored }
     public enum HeroKind { Pistol, Sling, Archer, Stone, Inventor, Shotgun }
     /// <summary>Karaktere verilebilen eşya. None: kendi silahı.</summary>
-    public enum ItemKind { None, Rifle }
+    public enum ItemKind { None, Rifle, Revolver, Shotgun, Crossbow, Smg, Launcher, Sniper, MachineGun } // kayıtta sayı olarak durur: yenisi sona eklenir
+    /// <summary>Silahı mağazada açan görev. None: baştan açık.</summary>
+    public enum QuestKind { None, Kills, Nights, BloodMoons, Wood }
     public enum HeroUpgrade { Damage, Rate, Hp, Bag }
     /// <summary>Normal ilk sırada: zorluğu yazmayan eski kayıtlar Normal açılır.</summary>
     public enum Difficulty { Normal, Easy, Hard }
     public enum WallTier { Wood, Stone, Iron }
     public enum Direction { East, North, South, West }
+    /// <summary>Kurulabilen yapılar. Kayıtta sayı olarak durur: yenisi sona eklenir.</summary>
+    public enum StructureKind { Wall, Tower, ToolBench, Grindstone, WeaponBench, WoodStore, StoneStore, IronStore, FoodStore }
+    /// <summary>İnşa panelindeki başlıklar.</summary>
+    public enum BuildGroup { Wall, Workshop, Store }
 
     public struct Cost
     {
@@ -34,10 +40,25 @@ namespace ZombieDefense.Sim
 
     public sealed class MapConfig
     {
-        public float Width, Height, HouseX, HouseY, HouseHalf, StartVisionRadius, HeroVisionRadius;
-        /// <summary>Evin tek kapısının önü (doğu duvarının ortası). Herkes buradan girer ve çıkar.</summary>
-        internal Vec2 Door => new Vec2(HouseX + HouseHalf + ResourceMap.HomeReach, HouseY);
+        public float Width, Height, CampX, CampY, CampHalf, StartVisionRadius, HeroVisionRadius;
         public int TreeCount, RichVeinEvery; public float RichVeinFactor;
+        /// <summary>Çadırlar: kampın sol alt köşesine göre x, y, en, boy (kare).</summary>
+        public int[][] Tents = Array.Empty<int[]>();
+        /// <summary>Karakterlerin baştaki nöbet yerleri, kampın ortasına göre.</summary>
+        public float[][] Posts = Array.Empty<float[]>();
+
+        /// <summary>Kampın tek kapısının önü (doğu telinin ortası). Herkes buradan girer ve çıkar.</summary>
+        internal Vec2 Door => new Vec2(CampX + CampHalf + ResourceMap.HomeReach, CampY);
+        internal Vec2 Fire => new Vec2(CampX + CampHalf + 3f, CampY - 3f);
+        internal bool InCamp(Vec2 p) => Math.Abs(p.X - CampX) < CampHalf && Math.Abs(p.Y - CampY) < CampHalf;
+        /// <summary>Kapının iki karesi: tel yalnız burada açıktır.</summary>
+        internal bool GateRow(int y) => y == (int)CampY - 1 || y == (int)CampY;
+        internal bool InTent(int x, int y)
+        {
+            x -= (int)(CampX - CampHalf); y -= (int)(CampY - CampHalf);
+            foreach (var t in Tents) if (x >= t[0] && y >= t[1] && x < t[0] + t[2] && y < t[1] + t[3]) return true;
+            return false;
+        }
     }
     public sealed class DayConfig
     {
@@ -75,8 +96,8 @@ namespace ZombieDefense.Sim
         public float Hp; public int Bag;
         public int GatherSkill, HuntSkill, ScienceSkill;
     }
-    /// <summary>Üretilip karaktere verilen silah.</summary>
-    public sealed class ItemConfig : WeaponStats { public ItemKind Kind; public string Name = ""; public Cost Cost; public int PlayerLevel; }
+    /// <summary>Mağazadan alınıp karaktere verilen silah. Quest, Goal sayısına ulaşınca satışa çıkar.</summary>
+    public sealed class ItemConfig : WeaponStats { public ItemKind Kind; public string Name = "", Info = ""; public Cost Cost; public QuestKind Quest; public int Goal; }
     public sealed class DifficultyConfig { public Difficulty Level; public string Name = "", Info = ""; public float ZombieHp, ZombieDamage; public Cost Start; public int StartFood; }
     public sealed class HeroUpgradeConfig { public float HpStep; public int BagStep; public int[] HpCosts = Array.Empty<int>(), BagCosts = Array.Empty<int>(); }
     public sealed class HeroRules
@@ -90,14 +111,20 @@ namespace ZombieDefense.Sim
         public ToolKind Tool; public int MinToolTier;
     }
     public sealed class ToolConfig { public float Speed; public Cost Cost; public int PlayerLevel; public bool NeedsResearch; }
-    public sealed class WallConfig { public WallTier Tier; public float Hp; public Cost Cost; }
+    public sealed class WallConfig { public WallTier Tier; public string Name = "", Info = ""; public float Hp; public Cost Cost; }
+    /// <summary>Atölye ve depo yapıları. Bonus: işe göre toplama hızı ya da hasar payı. Capacity: o kaynağa eklenen yer.</summary>
+    public sealed class BuildingConfig
+    {
+        public StructureKind Kind; public BuildGroup Group; public string Name = "", Info = ""; public Cost Cost; public float Hp; public int Level, Limit;
+        public float Bonus; public int Capacity; public ResourceKind Resource;
+    }
     public sealed class BuildConfig
     {
         public float StartRadius, MaxRadius; public int MaxWalls, WallLevel, TowerLevel; public float PathCostPerHp;
         public int[] TowerGold = Array.Empty<int>(); public Cost TowerCost; public float TowerHp;
     }
-    public sealed class HouseLevel { public float Hp; public int Storage; public Cost Cost; public int MinNight; }
-    public sealed class HouseRules { public int RepairWood; public float RepairHp, DawnHeal, LostHp; }
+    public sealed class CampLevel { public float Hp; public int Storage; public Cost Cost; public int MinNight; }
+    public sealed class CampRules { public int RepairWood; public float RepairHp, DawnHeal, LostHp; }
     public sealed class PlayerLevelConfig { public int Xp, Heroes, Towers, Traps; }
     public sealed class SurvivorConfig { public HeroKind Hero; public bool Enabled; public int FromDay; public float[][] Spots = Array.Empty<float[]>(); }
     public sealed class UpgradeConfig { public float DamageStep, RateStep; public int[] Costs = Array.Empty<int>(); }
@@ -116,8 +143,11 @@ namespace ZombieDefense.Sim
         public List<ToolConfig> Tools = new List<ToolConfig>();
         public List<WallConfig> Walls = new List<WallConfig>();
         public BuildConfig Build = new BuildConfig();
-        public List<HouseLevel> HouseLevels = new List<HouseLevel>();
-        public HouseRules House = new HouseRules();
+        public List<BuildingConfig> Buildings = new List<BuildingConfig>();
+        public static bool IsBuilding(StructureKind k) => k > StructureKind.Tower;
+        public BuildingConfig Building(StructureKind k) => Buildings[(int)k - (int)StructureKind.ToolBench];
+        public List<CampLevel> CampLevels = new List<CampLevel>();
+        public CampRules Camp = new CampRules();
         public List<PlayerLevelConfig> PlayerLevels = new List<PlayerLevelConfig>();
         public List<SurvivorConfig> Survivors = new List<SurvivorConfig>();
         public UpgradeConfig WeaponUpgrades = new UpgradeConfig();
@@ -151,7 +181,10 @@ namespace ZombieDefense.Sim
         private void Validate()
         {
             Check(Map.Width > 0 && Map.Height > 0, "Map: boyut pozitif olmalı");
-            Check(Map.HouseX > Map.HouseHalf && Map.HouseX < Map.Width - Map.HouseHalf && Map.HouseY > Map.HouseHalf && Map.HouseY < Map.Height - Map.HouseHalf, "Map: ev haritanın dışında");
+            Check(Map.CampX > Map.CampHalf && Map.CampX < Map.Width - Map.CampHalf && Map.CampY > Map.CampHalf && Map.CampY < Map.Height - Map.CampHalf, "Map: kamp haritanın dışında");
+            foreach (var t in Map.Tents) Check(t.Length == 4 && t[0] >= 0 && t[1] >= 0 && t[0] + t[2] <= Map.CampHalf * 2 && t[1] + t[3] <= Map.CampHalf * 2, "Map.Tents: çadır kampın içinde olmalı");
+            Check(Map.Posts.Length >= Enum.GetValues(typeof(HeroKind)).Length, "Map.Posts: her karakter için bir yer olmalı");
+            foreach (var p in Map.Posts) { var at = new Vec2(Map.CampX + p[0], Map.CampY + p[1]); Check(Map.InCamp(at) && !Map.InTent((int)at.X, (int)at.Y), "Map.Posts: nöbet yeri kampın içinde ve çadırın dışında olmalı"); }
             Check(Day.DaySeconds > 0 && Day.DuskSeconds > 0 && Day.NightSeconds > 0 && Day.SpawnBaseSeconds > 0, "Day: süreler pozitif olmalı");
             Check(Wave.BaseCount >= 1 && Wave.Growth >= 1, "Wave: BaseCount ve Growth en az 1 olmalı");
             Check(Wave.Directions.Count > 0 && Wave.Directions[0].FromNight == 1, "Wave.Directions 1. geceden başlamalı");
@@ -168,9 +201,12 @@ namespace ZombieDefense.Sim
             foreach (var h in Heroes) Check(h.Hp > 0 && h.Rate > 0 && h.Range > 0 && h.Pellets > 0 && h.Bag > 0, $"Heroes.{h.Kind}: can, atış hızı, menzil, saçma ve çanta pozitif olmalı");
             Check(Items.Count == Enum.GetValues(typeof(ItemKind)).Length - 1, "Items: her eşya için bir satır olmalı");
             for (int i = 0; i < Items.Count; i++) Check((int)Items[i].Kind == i + 1 && Items[i].Damage > 0 && Items[i].Rate > 0 && Items[i].Range > 0 && Items[i].Pellets > 0, $"Items[{i}]: sıra veya silah değerleri hatalı");
+            foreach (var x in Items) Check(x.Quest == QuestKind.None ? x.Goal == 0 : x.Goal > 0, $"Items.{x.Kind}: görev ve hedef uyuşmuyor");
             foreach (var n in Nodes) Check(n.Seconds > 0 && n.Weight > 0, $"Nodes.{n.Kind}: süre ve ağırlık pozitif olmalı");
             Check(Tools.Count == 4, "Tools: 4 seviye olmalı");
-            Check(HouseLevels.Count > 0, "HouseLevels boş");
+            Check(Buildings.Count == Enum.GetValues(typeof(StructureKind)).Length - (int)StructureKind.ToolBench, "Buildings: her yapı için bir satır olmalı");
+            for (int i = 0; i < Buildings.Count; i++) Check(Buildings[i].Kind == StructureKind.ToolBench + i && Buildings[i].Hp > 0 && Buildings[i].Limit > 0, $"Buildings[{i}]: sıra, can veya sınır hatalı");
+            Check(CampLevels.Count > 0, "CampLevels boş");
             Check(PlayerLevels.Count > 0 && PlayerLevels[0].Xp == 0, "PlayerLevels 0 XP ile başlamalı");
             for (int i = 1; i < PlayerLevels.Count; i++)
                 Check(PlayerLevels[i].Xp > PlayerLevels[i - 1].Xp, $"PlayerLevels {i + 1}: XP artmalı");

@@ -15,7 +15,7 @@ namespace ZombieDefense.Sim
     {
         public readonly List<ResourceNode> Nodes = new List<ResourceNode>();
         private readonly GameConfig _c;
-        /// <summary>Kahramanın durduğu yerin ev kenarına ve kaynağa uzaklığı.</summary>
+        /// <summary>Kahramanın durduğu yerin kamp kenarına ve kaynağa uzaklığı.</summary>
         public const float HomeReach = 0.8f, NodeReach = 1.2f;
 
         public ResourceMap(GameConfig c, Rng rng)
@@ -38,9 +38,9 @@ namespace ZombieDefense.Sim
         {
             double a = degrees * Math.PI / 180; float cx = (float)Math.Cos(a), cy = (float)Math.Sin(a);
             var cfg = _c.Node(kind);
-            float edge = _c.Map.HouseHalf / Math.Max(Math.Abs(cx), Math.Abs(cy));
+            float edge = _c.Map.CampHalf / Math.Max(Math.Abs(cx), Math.Abs(cy));
             float d = edge + HomeReach + cfg.Distance + NodeReach + extra;
-            var p = new Vec2(_c.Map.HouseX + cx * d, _c.Map.HouseY + cy * d);
+            var p = new Vec2(_c.Map.CampX + cx * d, _c.Map.CampY + cy * d);
             p.X = Math.Max(2, Math.Min(_c.Map.Width - 2, p.X)); p.Y = Math.Max(2, Math.Min(_c.Map.Height - 2, p.Y));
             foreach (var n in Nodes) if (Vec2.Distance(n.Pos, p) < 2.5f) return; // üst üste binmesin
             Nodes.Add(new ResourceNode { Id = Nodes.Count, Kind = kind, Pos = p, Amount = cfg.Amount, Infinite = cfg.Amount == 0 });
@@ -91,7 +91,7 @@ namespace ZombieDefense.Sim
         public FogOfWar(MapConfig m)
         {
             Cols = (int)(m.Width / Cell); Rows = (int)(m.Height / Cell); Seen = new bool[Cols * Rows];
-            Reveal(new Vec2(m.HouseX, m.HouseY), m.StartVisionRadius);
+            Reveal(new Vec2(m.CampX, m.CampY), m.StartVisionRadius);
         }
 
         public bool IsSeen(Vec2 p) { int c = (int)(p.X / Cell), r = (int)(p.Y / Cell); return c >= 0 && r >= 0 && c < Cols && r < Rows && Seen[r * Cols + c]; }

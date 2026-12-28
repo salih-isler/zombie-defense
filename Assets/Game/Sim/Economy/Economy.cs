@@ -37,16 +37,18 @@ namespace ZombieDefense.Sim
         public int Add(int xp) { int before = Level; Xp += Math.Max(0, xp); return Level - before; }
     }
 
-    /// <summary>Evdeki depo. Altın ve elmas sınıra girmez, burada durmaz.</summary>
+    /// <summary>Kampın deposu. Altın ve elmas sınıra girmez, burada durmaz.</summary>
     public sealed class Storage
     {
         private readonly int[] _have = new int[4];
-        public int Capacity;
+        /// <summary>Kampın kendi yeri, her kaynak için aynı. Kurulan depolar Extra'ya eklenir.</summary>
+        public int Capacity; internal readonly int[] Extra = new int[4];
+        public int Limit(ResourceKind k) => Capacity + Extra[(int)k];
         public int this[ResourceKind k] => _have[(int)k];
-        public bool IsFull(ResourceKind k) => _have[(int)k] >= Capacity;
+        public bool IsFull(ResourceKind k) => _have[(int)k] >= Limit(k);
 
-        /// <summary>Sığan miktarı döner; fazlası kaybolur.</summary>
-        public int Add(ResourceKind k, int n) { int fit = Math.Max(0, Math.Min(n, Capacity - _have[(int)k])); _have[(int)k] += fit; return fit; }
+        /// <summary>Sığan miktarı döner; fazlası kaybolur. Deposu yıkılan malzeme eksilmez, yalnız yenisi sığmaz.</summary>
+        public int Add(ResourceKind k, int n) { int fit = Math.Max(0, Math.Min(n, Limit(k) - _have[(int)k])); _have[(int)k] += fit; return fit; }
         public bool Take(ResourceKind k, int n) { if (n < 0 || _have[(int)k] < n) return false; _have[(int)k] -= n; return true; }
         public bool Has(Cost c) => this[ResourceKind.Wood] >= c.Wood && this[ResourceKind.Stone] >= c.Stone && this[ResourceKind.Iron] >= c.Iron;
         internal void Take(Cost c) { _have[0] -= c.Wood; _have[1] -= c.Stone; _have[2] -= c.Iron; }
@@ -61,7 +63,7 @@ namespace ZombieDefense.Sim
         public int Holder;
     }
 
-    public enum CraftResult { Ok, NotEnough, Locked, Busy, Invalid }
+    public enum CraftResult { Ok, NotEnough, Locked, Busy, Invalid, NoBench }
 
     /// <summary>Bir alet aynı anda bir kişinindir.</summary>
     public sealed class ToolRack
@@ -94,6 +96,7 @@ namespace ZombieDefense.Sim
         {
             if (kind == ToolKind.None || tier < 0 || tier >= _w.Config.Tools.Count) return CraftResult.Invalid;
             if (upgrade != null && (!Tools.Contains(upgrade) || upgrade.Kind != kind || upgrade.Tier >= tier || upgrade.Holder != 0)) return CraftResult.Invalid;
+            if (!_w.Has(StructureKind.ToolBench)) return CraftResult.NoBench;
             if (Crafting != ToolKind.None) return CraftResult.Busy;
             var c = _w.Config.Tools[tier];
             if (_w.Level.Level < c.PlayerLevel || (c.NeedsResearch && tier > ResearchedTier)) return CraftResult.Locked;

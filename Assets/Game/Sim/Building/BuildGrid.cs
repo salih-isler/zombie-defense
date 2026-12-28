@@ -3,9 +3,7 @@ using System.Collections.Generic;
 
 namespace ZombieDefense.Sim
 {
-    public enum StructureKind { Wall, Tower }
-
-    /// <summary>Kurulmuş yapı. Sur ve kule 2 x 2 karedir; X, Y sol alt karedir.</summary>
+    /// <summary>Kurulmuş yapı. Hepsi 2 x 2 karedir; X, Y sol alt karedir.</summary>
     public sealed class Structure
     {
         public const int Size = 2;
@@ -22,9 +20,9 @@ namespace ZombieDefense.Sim
     /// <summary>1 metrelik kareler: hangi karede hangi yapı var.</summary>
     public sealed class BuildGrid
     {
-        public const int Free = 0, HouseCell = -1;
+        public const int Free = 0, CampCell = -1;
         public readonly int Width, Height;
-        /// <summary>0 boş, -1 ev, pozitif: yapı kimliği.</summary>
+        /// <summary>0 boş, -1 kamp, pozitif: yapı kimliği.</summary>
         public readonly int[] Cells;
         private readonly Dictionary<int, Structure> _byId = new Dictionary<int, Structure>();
         private readonly List<Structure> _list = new List<Structure>();
@@ -36,14 +34,14 @@ namespace ZombieDefense.Sim
         {
             Width = (int)map.Width; Height = (int)map.Height;
             Cells = new int[Width * Height];
-            for (int y = (int)(map.HouseY - map.HouseHalf); y < (int)(map.HouseY + map.HouseHalf); y++)
-                for (int x = (int)(map.HouseX - map.HouseHalf); x < (int)(map.HouseX + map.HouseHalf); x++)
-                    Cells[y * Width + x] = HouseCell;
+            for (int y = (int)(map.CampY - map.CampHalf); y < (int)(map.CampY + map.CampHalf); y++)
+                for (int x = (int)(map.CampX - map.CampHalf); x < (int)(map.CampX + map.CampHalf); x++)
+                    Cells[y * Width + x] = CampCell;
         }
 
         public IReadOnlyList<Structure> Structures => _list;
         public bool Inside(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
-        public int At(int x, int y) => Inside(x, y) ? Cells[y * Width + x] : HouseCell;
+        public int At(int x, int y) => Inside(x, y) ? Cells[y * Width + x] : CampCell;
         public int At(Vec2 p) => At((int)Math.Floor(p.X), (int)Math.Floor(p.Y));
         public Structure? Find(int id) => _byId.TryGetValue(id, out var s) ? s : null;
         public int Count(StructureKind kind) { int n = 0; foreach (var s in _list) if (s.Kind == kind) n++; return n; }

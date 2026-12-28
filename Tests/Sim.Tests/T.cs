@@ -24,7 +24,8 @@ static class T
         w.Storage.Capacity = 100000;
         w.Storage.Add(ResourceKind.Wood, wood); w.Storage.Add(ResourceKind.Stone, stone); w.Storage.Add(ResourceKind.Iron, iron); w.Storage.Add(ResourceKind.Food, food); w.Wallet.AddGold(gold);
     }
-    public static ResourceNode Node(World w, NodeKind k) => w.Resources.Nodes.Where(n => n.Kind == k).OrderBy(n => w.DistanceToHouse(n.Pos)).First();
+    public static void Bench(World w, StructureKind k = StructureKind.ToolBench, int x = 58, int y = 60) => w.Grid.Add(new Structure { Kind = k, X = x, Y = y, Hp = 200, MaxHp = 200 });
+    public static ResourceNode Node(World w, NodeKind k) => w.Resources.Nodes.Where(n => n.Kind == k).OrderBy(n => w.DistanceToCamp(n.Pos)).First();
     public static (int, int)[] Ring()
     {
         // Merkezleri 38..62 arasında 24 x 24 metrelik halka.

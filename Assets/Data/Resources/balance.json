@@ -1,5 +1,7 @@
 {
-  "Map": { "Width": 160, "Height": 120, "HouseX": 50, "HouseY": 60, "HouseHalf": 4, "StartVisionRadius": 30, "HeroVisionRadius": 12, "TreeCount": 26, "RichVeinEvery": 5, "RichVeinFactor": 2.2 },
+  "Map": { "Width": 160, "Height": 120, "CampX": 50, "CampY": 60, "CampHalf": 4, "StartVisionRadius": 30, "HeroVisionRadius": 12, "TreeCount": 26, "RichVeinEvery": 5, "RichVeinFactor": 2.2,
+    "Tents": [[0, 5, 2, 3], [3, 5, 2, 3], [6, 5, 2, 3], [0, 1, 3, 2]],
+    "Posts": [[3.1, -1.8], [3.1, -3.2], [1.6, -2.5], [1.4, -0.3], [0.1, -3.2], [-0.2, -1.2]] },
   "Day": { "DaySeconds": 340, "DuskSeconds": 20, "NightSeconds": 240, "SpawnBaseSeconds": 8, "SpawnPerNightSeconds": 0.4, "SpawnMaxSeconds": 60 },
   "Wave": {
     "BaseCount": 8, "Growth": 1.22,
@@ -45,18 +47,27 @@
     { "Speed": 1.75, "Cost": { "Wood": 15, "Iron": 25 }, "PlayerLevel": 1, "NeedsResearch": true }
   ],
   "Walls": [
-    { "Tier": "Wood", "Hp": 120, "Cost": { "Wood": 3 } },
-    { "Tier": "Stone", "Hp": 300, "Cost": { "Wood": 1, "Stone": 4 } },
-    { "Tier": "Iron", "Hp": 750, "Cost": { "Stone": 2, "Iron": 4 } }
+    { "Tier": "Wood", "Name": "Ahşap sur", "Info": "Zombileri oyalar, ucuzdur.", "Hp": 120, "Cost": { "Wood": 3 } },
+    { "Tier": "Stone", "Name": "Taş sur", "Info": "Ahşaptan iki kat fazla dayanır.", "Hp": 300, "Cost": { "Wood": 1, "Stone": 4 } },
+    { "Tier": "Iron", "Name": "Demir sur", "Info": "En sağlam sur.", "Hp": 750, "Cost": { "Stone": 2, "Iron": 4 } }
+  ],
+  "Buildings": [
+    { "Kind": "ToolBench", "Group": "Workshop", "Name": "Alet tezgâhı", "Info": "Balta ve kazma burada üretilir.", "Cost": { "Wood": 10 }, "Hp": 200, "Level": 1, "Limit": 1 },
+    { "Kind": "Grindstone", "Group": "Workshop", "Name": "Bileme taşı", "Info": "Aletler keskinleşir, herkes daha hızlı toplar.", "Cost": { "Wood": 15, "Stone": 20 }, "Hp": 200, "Level": 2, "Limit": 1, "Bonus": 0.1 },
+    { "Kind": "WeaponBench", "Group": "Workshop", "Name": "Silah tezgâhı", "Info": "Silahlar bakım görür, herkes daha sert vurur.", "Cost": { "Wood": 30, "Stone": 20, "Gold": 25 }, "Hp": 200, "Level": 3, "Limit": 1, "Bonus": 0.1 },
+    { "Kind": "WoodStore", "Group": "Store", "Name": "Odunluk", "Info": "Daha çok odun sığar.", "Cost": { "Wood": 25 }, "Hp": 150, "Level": 1, "Limit": 3, "Resource": "Wood", "Capacity": 150 },
+    { "Kind": "StoneStore", "Group": "Store", "Name": "Taş ambarı", "Info": "Daha çok taş sığar.", "Cost": { "Wood": 15, "Stone": 15 }, "Hp": 150, "Level": 1, "Limit": 3, "Resource": "Stone", "Capacity": 150 },
+    { "Kind": "IronStore", "Group": "Store", "Name": "Demir deposu", "Info": "Daha çok demir sığar.", "Cost": { "Wood": 15, "Stone": 20 }, "Hp": 150, "Level": 2, "Limit": 3, "Resource": "Iron", "Capacity": 150 },
+    { "Kind": "FoodStore", "Group": "Store", "Name": "Kiler", "Info": "Daha çok yiyecek sığar.", "Cost": { "Wood": 25 }, "Hp": 150, "Level": 1, "Limit": 3, "Resource": "Food", "Capacity": 150 }
   ],
   "Build": { "StartRadius": 18, "MaxRadius": 30, "MaxWalls": 150, "WallLevel": 3, "TowerLevel": 4, "PathCostPerHp": 0.1, "TowerGold": [15, 27, 49, 87, 157, 283, 510, 918], "TowerCost": { "Wood": 20, "Stone": 15 }, "TowerHp": 300 },
-  "HouseLevels": [
+  "CampLevels": [
     { "Hp": 500, "Storage": 120, "Cost": {}, "MinNight": 1 },
     { "Hp": 900, "Storage": 250, "Cost": { "Wood": 100, "Gold": 20 }, "MinNight": 3 },
     { "Hp": 1300, "Storage": 600, "Cost": { "Wood": 150, "Stone": 100, "Gold": 80 }, "MinNight": 8 },
     { "Hp": 1700, "Storage": 1500, "Cost": { "Wood": 200, "Stone": 100, "Iron": 60, "Gold": 450 }, "MinNight": 16 }
   ],
-  "House": { "RepairWood": 5, "RepairHp": 50, "DawnHeal": 0.2, "LostHp": 0.5 },
+  "Camp": { "RepairWood": 5, "RepairHp": 50, "DawnHeal": 0.2, "LostHp": 0.5 },
   "PlayerLevels": [
     { "Xp": 0, "Heroes": 1, "Towers": 0, "Traps": 0 },
     { "Xp": 8, "Heroes": 2, "Towers": 0, "Traps": 0 },
@@ -79,7 +90,14 @@
     { "Hero": "Archer", "Enabled": false, "FromDay": 8, "Spots": [[140, 30], [138, 25], [142, 35]] }
   ],
   "Items": [
-    { "Kind": "Rifle", "Name": "Tüfek", "PlayerLevel": 3, "Cost": { "Wood": 20, "Iron": 25, "Gold": 40 }, "Damage": 34, "Rate": 1.2, "Range": 24, "Pellets": 1, "Magazine": 8, "ReloadSeconds": 2 }
+    { "Kind": "Rifle", "Name": "Tüfek", "Info": "Uzaktan tek tek indirir.", "Quest": "Nights", "Goal": 4, "Cost": { "Iron": 25, "Gold": 40 }, "Damage": 34, "Rate": 1.2, "Range": 24, "Pellets": 1, "Magazine": 8, "ReloadSeconds": 2 },
+    { "Kind": "Revolver", "Name": "Altıpatlar", "Info": "Ucuz ve sert vurur.", "Quest": "None", "Goal": 0, "Cost": { "Gold": 25 }, "Damage": 26, "Rate": 1.5, "Range": 17, "Pellets": 1, "Magazine": 6, "ReloadSeconds": 1.6 },
+    { "Kind": "Shotgun", "Name": "Pompalı tüfek", "Info": "Yakındaki kümeyi birden vurur.", "Quest": "Kills", "Goal": 25, "Cost": { "Wood": 20, "Gold": 45 }, "Damage": 5, "Rate": 0.9, "Range": 11, "Pellets": 9, "Magazine": 5, "ReloadSeconds": 2.2, "SplashRadius": 1.6 },
+    { "Kind": "Crossbow", "Name": "Arbalet", "Info": "Vurduğunu sersemletir.", "Quest": "Wood", "Goal": 250, "Cost": { "Wood": 60, "Gold": 30 }, "Damage": 60, "Rate": 0.7, "Range": 22, "Pellets": 1, "ProjectileSpeed": 38, "StunSeconds": 1.2 },
+    { "Kind": "Smg", "Name": "Hafif makineli", "Info": "Çok hızlı atar, menzili kısa.", "Quest": "Kills", "Goal": 100, "Cost": { "Iron": 20, "Gold": 90 }, "Damage": 9, "Rate": 8, "Range": 15, "Pellets": 1, "Magazine": 30, "ReloadSeconds": 1.8 },
+    { "Kind": "Launcher", "Name": "Bombaatar", "Info": "Düştüğü yeri patlatır.", "Quest": "BloodMoons", "Goal": 1, "Cost": { "Iron": 30, "Gold": 130 }, "Damage": 48, "Rate": 0.5, "Range": 21, "Pellets": 1, "Magazine": 4, "ReloadSeconds": 3, "ProjectileSpeed": 17, "SplashRadius": 3 },
+    { "Kind": "Sniper", "Name": "Keskin nişancı", "Info": "En uzağa, en ağır tek atış.", "Quest": "Nights", "Goal": 8, "Cost": { "Iron": 40, "Gold": 150 }, "Damage": 150, "Rate": 0.55, "Range": 36, "Pellets": 1, "Magazine": 5, "ReloadSeconds": 2.4 },
+    { "Kind": "MachineGun", "Name": "Ağır makineli", "Info": "Sürüyü biçer, doldurması uzun.", "Quest": "Kills", "Goal": 300, "Cost": { "Iron": 80, "Gold": 320 }, "Damage": 15, "Rate": 9, "Range": 20, "Pellets": 1, "Magazine": 70, "ReloadSeconds": 4 }
   ],
   "Difficulties": [
     { "Level": "Normal", "Name": "Normal", "Info": "Dengeli oyun. Depo boş başlar.", "ZombieHp": 1, "ZombieDamage": 1, "StartFood": 0 },

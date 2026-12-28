@@ -25,10 +25,20 @@ namespace ZombieDefense.View
 
         public void Shot(Vector3 from, Vector3 to)
         {
-            var d = (to - from).normalized;
+            var d = (to - from).normalized; Trace(from, to);
             Add(new Bit { Pos = from, Life = 0.05f, Size = 0.3f, Color = new Vector4(4f, 3f, 1.2f, 1) });                                                   // namlu alevi
-            Add(new Bit { Pos = from, Vel = d * Vector3.Distance(from, to) / 0.05f, Life = 0.05f, Size = 0.05f, Stretch = 1.6f, Color = new Vector4(4f, 3.4f, 2f, 1) }); // iz
             Add(new Bit { Pos = from, Vel = Quaternion.Euler(0, 90, 0) * d * 2f + Vector3.up * 2.5f, Life = 0.6f, Size = 0.06f, Gravity = 12, Color = new Vector4(0.9f, 0.7f, 0.25f, 1) }); // kovan
+        }
+
+        /// <summary>Yalnız mermi izi; pompalının her saçması için.</summary>
+        public void Trace(Vector3 from, Vector3 to) => Add(new Bit { Pos = from, Vel = (to - from) / 0.05f, Life = 0.05f, Size = 0.05f, Stretch = 1.6f, Color = new Vector4(4f, 3.4f, 2f, 1) });
+
+        /// <summary>Alev topu, sıçrayan köz ve yükselen duman.</summary>
+        public void Explosion(Vector3 at, float radius)
+        {
+            for (int i = 0; i < 5; i++) Add(new Bit { Pos = at + Random.insideUnitSphere * radius * 0.3f, Vel = Vector3.up * 2f, Life = Random.Range(0.12f, 0.22f), Size = radius * Random.Range(0.3f, 0.5f), Color = new Vector4(3f, 1.5f, 0.35f, 1) });
+            Burst(at, Vector3.up * 0.4f, 16, new Color(1f, 0.5f, 0.12f), radius * 3f, 0.2f); Burst(at, Vector3.up * 0.4f, 8, new Color(0.3f, 0.24f, 0.18f), radius * 2.4f, 0.28f);
+            int smoke = Mathf.Max(2, Mathf.RoundToInt(12 * Amount)); for (int i = 0; i < smoke; i++) Add(new Bit { Pos = at + Random.insideUnitSphere * radius * 0.4f, Vel = Vector3.up * Random.Range(1f, 2.4f) + Random.insideUnitSphere * 0.7f, Life = Random.Range(0.6f, 1.1f), Size = radius * Random.Range(0.08f, 0.16f), Color = new Vector4(0.24f, 0.23f, 0.22f, 1) });
         }
 
         public void DropCoin(Vector3 at, int amount)

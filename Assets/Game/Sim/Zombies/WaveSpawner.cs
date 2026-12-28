@@ -95,7 +95,7 @@ namespace ZombieDefense.Sim
             float angle = dir == Direction.East ? 0f : dir == Direction.North ? 90f : dir == Direction.West ? 180f : 270f;
             angle = (angle + _rng.Range(-35f, 35f)) * (float)Math.PI / 180f;
             float d = _night <= _c.Wave.EarlySpawnNights ? _c.Wave.EarlySpawnDistance + _rng.Range(0f, 3f) : _rng.Range(_c.Wave.SpawnMin, _c.Wave.SpawnMax);
-            float x = _c.Map.HouseX + d * (float)Math.Cos(angle), y = _c.Map.HouseY + d * (float)Math.Sin(angle);
+            float x = _c.Map.CampX + d * (float)Math.Cos(angle), y = _c.Map.CampY + d * (float)Math.Sin(angle);
             return new Vec2(Math.Max(1f, Math.Min(_c.Map.Width - 1f, x)), Math.Max(1f, Math.Min(_c.Map.Height - 1f, y)));
         }
 
